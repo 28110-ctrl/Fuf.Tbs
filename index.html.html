@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIND YOUR FUTURE | ระบบค้นหาความชอบและแนะแนวการศึกษาต่อ</title>
+
+  <!-- Google Fonts: Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Google Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js & SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- =========================================================================
+       [CSS SECTION] ธีม Pastel Purple Gradient, Compact Typography & Sidebar
+       ========================================================================= -->
+  <style>
+    :root {
+      --primary-purple: #5145B5;
+      --secondary-purple: #9366D8;
+      --accent-pink: #F09ACB;
+      --accent-blue: #75B9EC;
+      --light-purple: #E8E7FF;
+      --bg-main: #F8F7FC;
+      --card-bg: #FFFFFF;
+      --text-primary: #292344;
+      --text-secondary: #77738C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      font-size: 11.5px; /* ขนาดตัวอักษรกะทัดรัด อ่านง่าย เหมาะกับ Dashboard */
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-main);
+      overflow-x: hidden;
+    }
+
+    /* --- Sidebar & Main Layout (Fixed บนหน้าจอ md ขึ้นไป ห้ามใช้ md:relative) --- */
+    .sidebar-expanded {
+      width: 224px;
+    }
+    .sidebar-collapsed {
+      width: 66px;
+    }
+
+    @media (min-width: 768px) {
+      .main-expanded {
+        margin-left: 224px;
+      }
+      .main-collapsed {
+        margin-left: 66px;
+      }
+    }
+
+    /* สถานะเมื่อยุบ Sidebar เหลือเฉพาะไอคอน */
+    .sidebar-collapsed .sidebar-text {
+      display: none !important;
+    }
+    .sidebar-collapsed .logo-wrapper {
+      width: 34px;
+      height: 34px;
+    }
+    .sidebar-collapsed .nav-btn {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .sidebar-collapsed .nav-btn .material-icons {
+      font-size: 20px;
+    }
+
+    /* เมนูที่กำลังเปิดใช้งาน */
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      border-left: 3px solid #F09ACB;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    /* --- Form Controls (พื้นขาว ตัวอักษรเข้ม ขอบม่วงอ่อนตัดกันชัดเจน) --- */
+    .form-input {
+      width: 100%;
+      background-color: #FFFFFF;
+      color: #292344;
+      border: 1px solid #D5D0F5;
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.65rem;
+      font-size: 11.5px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-input::placeholder {
+      color: #9A96B0;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #5145B5;
+      box-shadow: 0 0 0 3px rgba(81, 69, 181, 0.14);
+    }
+
+    /* --- Buttons --- */
+    .btn-primary {
+      background-color: #5145B5;
+      color: #FFFFFF;
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background-color: #3C3194;
+      transform: translateY(-1px);
+    }
+
+    .btn-pink {
+      background-color: #F09ACB;
+      color: #292344;
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-pink:hover {
+      background-color: #E381BA;
+    }
+
+    .btn-blue {
+      background-color: #75B9EC;
+      color: #292344;
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .btn-blue:hover {
+      background-color: #5CA6DE;
+    }
+
+    /* --- Animations & Scrollbar --- */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeSlideUp 0.24s ease-out;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#F8F7FC] text-[#292344] antialiased selection:bg-[#E8E7FF] selection:text-[#5145B5]">
+
+  <!-- =========================================================================
+       [HTML SECTION] โครงสร้าง Sidebar, Top Bar, Content Area, Footer และ Modal
+       ========================================================================= -->
+
+  <!-- ฉากหลังสำหรับหน้าจอมือถือเมื่อเปิด Sidebar -->
+  <div id="mobileOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden transition-opacity"></div>
+
+  <!-- Sidebar ด้านซ้าย (Fixed ตลอดเวลาบนหน้าจอ md ขึ้นไป) -->
+  <aside id="sidebar" class="sidebar-expanded fixed top-0 left-0 z-40 h-screen bg-gradient-to-b from-[#5145B5] to-[#9366D8] text-white flex flex-col shadow-xl transition-all duration-300 -translate-x-full md:translate-x-0">
+    <!-- โลโก้และชื่อระบบจัดกึ่งกลางด้านบน -->
+    <div class="py-3.5 px-2.5 border-b border-white/15 flex flex-col items-center justify-center relative overflow-hidden shrink-0">
+      <div class="absolute -top-5 -right-5 w-16 h-16 rounded-full bg-[#F09ACB]/30 blur-md pointer-events-none"></div>
+      <div class="logo-wrapper w-11 h-11 rounded-xl bg-white/15 border border-[#F09ACB]/60 flex items-center justify-center p-1.5 shadow-sm transition-all duration-300">
+        <span class="material-icons text-[#F09ACB] text-2xl object-contain">school</span>
+      </div>
+      <div class="sidebar-text text-center mt-1.5 leading-tight">
+        <div class="font-bold tracking-wider text-[12.5px] text-white">FIND YOUR FUTURE</div>
+        <div class="text-[9.5px] text-[#E8E7FF]">ค้นหาความชอบ & แนะแนวศึกษาต่อ</div>
+      </div>
+    </div>
+
+    <!-- เมนูหลักทั้ง 11 เมนู (1 Material Icon ต่อ 1 เมนู) -->
+    <nav id="sidebarNav" class="flex-1 overflow-y-auto py-2.5 px-2 space-y-1 custom-scroll">
+      <!-- Render อัตโนมัติจาก SIDEBAR_MENUS -->
+    </nav>
+
+    <!-- แถบแสดงสิทธิ์การใช้งานด้านล่าง Sidebar -->
+    <div class="p-2.5 border-t border-white/15 bg-black/10 flex items-center justify-center gap-2 shrink-0">
+      <span class="w-2 h-2 rounded-full bg-[#F09ACB] shrink-0"></span>
+      <span class="sidebar-text text-[10.5px] text-[#E8E7FF] truncate">สิทธิ์: <strong id="sidebarRoleBadge">Admin</strong></span>
+    </div>
+  </aside>
+
+  <!-- พื้นที่ฝั่งขวา (Top Bar + Content Area + Footer) -->
+  <div id="mainWrapper" class="main-expanded min-h-screen flex flex-col transition-all duration-300">
+
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-20 py-2.5 px-4 bg-gradient-to-r from-[#6855C8] to-[#A77BE8] text-white shadow-md flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Hamburger Icon -->
+        <button id="hamburgerBtn" onclick="toggleSidebar()" class="p-1.5 rounded-lg hover:bg-white/15 transition flex items-center justify-center shrink-0" title="เปิด/ปิดแถบเมนู">
+          <span class="material-icons text-xl">menu</span>
+        </button>
+        <div class="truncate">
+          <h1 id="topPageTitle" class="text-[13px] font-semibold tracking-wide truncate">Dashboard</h1>
+          <p id="topPageSubtitle" class="text-[10px] text-[#E8E7FF] hidden sm:block truncate">ภาพรวมระบบและสถิติการแนะแนวการศึกษาต่อ</p>
+        </div>
+      </div>
+
+      <!-- ด้านขวาของ Top Bar: ปุ่มสลับสิทธิ์ทดสอบ + เมนูผู้ใช้งาน -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="quickSwitchRole()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[10.5px] transition" title="สลับสิทธิ์ Admin / Student เพื่อทดสอบระบบ">
+          <span class="material-icons text-sm text-[#F09ACB]">swap_horiz</span>
+          <span id="roleSwitchLabel">โหมด: Admin</span>
+        </button>
+
+        <!-- User Dropdown -->
+        <div class="relative">
+          <button id="userMenuBtn" onclick="toggleUserDropdown()" class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white/15 transition">
+            <div class="w-7 h-7 rounded-full bg-[#F09ACB] text-[#292344] flex items-center justify-center shadow-sm">
+              <span class="material-icons text-base">person</span>
+            </div>
+            <span id="topUserName" class="text-[11.5px] font-medium hidden sm:inline">ครูแนะแนว (Admin)</span>
+            <span class="material-icons text-base">arrow_drop_down</span>
+          </button>
+
+          <div id="userDropdown" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-xl shadow-xl border border-[#E8E7FF] py-1.5 text-[#292344] z-50 animate-fade">
+            <button onclick="openProfileModal('edit')" class="w-full text-left px-3 py-1.5 text-[11.5px] hover:bg-[#F8F7FC] flex items-center gap-2">
+              <span class="material-icons text-sm text-[#5145B5]">edit</span> แก้ไขโปรไฟล์
+            </button>
+            <button onclick="openProfileModal('view')" class="w-full text-left px-3 py-1.5 text-[11.5px] hover:bg-[#F8F7FC] flex items-center gap-2">
+              <span class="material-icons text-sm text-[#75B9EC]">badge</span> ข้อมูลส่วนตัว
+            </button>
+            <hr class="my-1 border-[#E8E7FF]" />
+            <button onclick="openAuthModal()" class="w-full text-left px-3 py-1.5 text-[11.5px] text-rose-600 hover:bg-rose-50 flex items-center gap-2">
+              <span class="material-icons text-sm">logout</span> ออกจากระบบ
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main id="contentArea" class="flex-1 p-4 md:p-5 animate-fade">
+      <!-- เนื้อหาของแต่ละหน้าแสดงผลที่นี่ -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-[#E8E7FF] px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between text-[10.5px] text-[#77738C] gap-1">
+      <div>© 2026 <strong class="text-[#5145B5]">FIND YOUR FUTURE</strong> — ระบบค้นหาความชอบ แนะแนวคณะ สาขาวิชา มหาวิทยาลัย และอาชีพในอนาคต</div>
+      <div id="connectionStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8E7FF] text-[#5145B5] text-[10px]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#9366D8]"></span> โหมดข้อมูลตัวอย่าง (Local Mode)
+      </div>
+    </footer>
+  </div>
+
+  <!-- Tailwind Modal กลางสำหรับจัดการข้อมูลทุกส่วน -->
+  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-[#E8E7FF] animate-fade">
+      <div class="bg-gradient-to-r from-[#5145B5] to-[#9366D8] px-4 py-2.5 flex items-center justify-between text-white">
+        <h3 id="appModalTitle" class="text-[12.5px] font-semibold">จัดการข้อมูล</h3>
+        <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-white/20 transition flex items-center">
+          <span class="material-icons text-base">close</span>
+        </button>
+      </div>
+      <div id="appModalBody" class="p-4 max-h-[80vh] overflow-y-auto text-[11.5px]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       [JAVASCRIPT SECTION] Logic ครบทั้ง 11 เมนู, Chart.js, DataTables & JSONP
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. ตั้งค่าการเชื่อมต่อ Google Sheets (นำค่าจริงมาใส่หลัง Deploy Code.gs)
+    // -------------------------------------------------------------------------
+    const CONFIG = {
+      APP_SCRIPT_URL: '[ใส่ URL ของ Google Apps Script Web App หลัง Deploy]',
+      SHEET_ID: '[ใส่ Google Spreadsheet ID หลังสร้างไฟล์]',
+      SYSTEM_NAME: 'FIND YOUR FUTURE',
+      ACADEMIC_YEAR: '2569 / 2026'
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. ข้อมูลโครงสร้างเมนูหลัก 11 เมนู (1 Material Icon ต่อ 1 เมนู)
+    // -------------------------------------------------------------------------
+    const SIDEBAR_MENUS = [
+      { id: 'dashboard', label: 'Dashboard', subtitle: 'ภาพรวมระบบและสถิติการแนะแนว', icon: 'dashboard', roles: ['Admin', 'Student'] },
+      { id: 'quiz', label: 'ค้นหาตัวเอง', subtitle: 'แบบทดสอบค้นหาความชอบและความถนัด', icon: 'psychology', roles: ['Admin', 'Student'] },
+      { id: 'results', label: 'ผลการค้นหาตัวเอง', subtitle: 'ผลการวิเคราะห์ความถนัดและจุดเด่น', icon: 'analytics', roles: ['Admin', 'Student'] },
+      { id: 'faculties', label: 'แนะนำคณะและสาขา', subtitle: 'รายละเอียดคณะและสาขาวิชาที่เหมาะสม', icon: 'school', roles: ['Admin', 'Student'] },
+      { id: 'universities', label: 'ค้นหามหาวิทยาลัย', subtitle: 'ข้อมูลมหาวิทยาลัยภาครัฐและเอกชน', icon: 'account_balance', roles: ['Admin', 'Student'] },
+      { id: 'curriculums', label: 'ข้อมูลหลักสูตร', subtitle: 'รายละเอียดหลักสูตร รายวิชา และค่าเทอม', icon: 'menu_book', roles: ['Admin', 'Student'] },
+      { id: 'careers', label: 'แนะแนวอาชีพ', subtitle: 'อาชีพที่สอดคล้องกับความสนใจและสาขาวิชา', icon: 'work', roles: ['Admin', 'Student'] },
+      { id: 'plans', label: 'วางแผนศึกษาต่อ', subtitle: 'บันทึกคณะ มหาวิทยาลัย และเป้าหมายในอนาคต', icon: 'event_note', roles: ['Admin', 'Student'] },
+      { id: 'students', label: 'จัดการข้อมูลนักเรียน', subtitle: 'เพิ่ม แก้ไข ลบ และค้นหาข้อมูลนักเรียน', icon: 'groups', roles: ['Admin'] },
+      { id: 'reports', label: 'รายงานผล', subtitle: 'สรุปสถิติการใช้งานและส่งออกข้อมูล CSV', icon: 'assessment', roles: ['Admin'] },
+      { id: 'settings', label: 'ตั้งค่าระบบ', subtitle: 'จัดการข้อมูลพื้นฐานและเชื่อมต่อ Google Sheets', icon: 'settings', roles: ['Admin'] }
+    ];
+
+    // 6 กลุ่มความสนใจ
+    const INTEREST_GROUPS = [
+      {
+        id: 'sci',
+        name: 'กลุ่มวิทยาศาสตร์และเทคโนโลยี',
+        short: 'วิทย์และเทคโนโลยี',
+        color: '#5145B5',
+        strength: 'การคิดวิเคราะห์เชิงตรรกะ การแก้ปัญหาอย่างเป็นระบบ และทักษะด้านเทคโนโลยีดิจิทัล',
+        faculties: ['คณะวิศวกรรมศาสตร์', 'คณะวิทยาศาสตร์', 'คณะเทคโนโลยีสารสนเทศ'],
+        majors: ['วิศวกรรมคอมพิวเตอร์และ AI', 'วิทยาการข้อมูล (Data Science)', 'วิศวกรรมหุ่นยนต์และระบบอัตโนมัติ'],
+        careers: ['นักพัฒนาซอฟต์แวร์', 'วิศวกรปัญญาประดิษฐ์', 'นักวิทยาศาสตร์ข้อมูล']
+      },
+      {
+        id: 'med',
+        name: 'กลุ่มสุขภาพและการแพทย์',
+        short: 'สุขภาพและการแพทย์',
+        color: '#F09ACB',
+        strength: 'ความละเอียดรอบคอบ ความเห็นอกเห็นใจผู้อื่น และความรับผิดชอบสูง',
+        faculties: ['คณะแพทยศาสตร์', 'คณะพยาบาลศาสตร์', 'คณะเภสัชศาสตร์', 'คณะสหเวชศาสตร์'],
+        majors: ['แพทยศาสตร์', 'พยาบาลวิชาชีพ', 'เภสัชศาสตร์', 'กายภาพบำบัด'],
+        careers: ['บุคลากรทางการแพทย์', 'เภสัชกร', 'นักกายภาพบำบัด']
+      },
+      {
+        id: 'hum',
+        name: 'กลุ่มมนุษยศาสตร์และภาษา',
+        short: 'มนุษยศาสตร์และภาษา',
+        color: '#75B9EC',
+        strength: 'ทักษะการสื่อสาร ภาษาต่างประเทศ การถ่ายทอดความรู้ และความเข้าใจผู้คน',
+        faculties: ['คณะครุศาสตร์ / ศึกษาศาสตร์', 'คณะอักษรศาสตร์ / มนุษยศาสตร์', 'คณะศิลปศาสตร์'],
+        majors: ['การสอนภาษาอังกฤษ', 'ภาษาจีนธุรกิจ', 'จิตวิทยาการปรึกษาและแนะแนว'],
+        careers: ['ครูและบุคลากรทางการศึกษา', 'นักแปลและล่าม', 'นักจิตวิทยา']
+      },
+      {
+        id: 'soc',
+        name: 'กลุ่มสังคมศาสตร์ การเมือง และการปกครอง',
+        short: 'สังคมและการปกครอง',
+        color: '#9366D8',
+        strength: 'การวิเคราะห์โครงสร้างสังคม กฎหมาย การเจรจา และการบริหารกิจการสาธารณะ',
+        faculties: ['คณะนิติศาสตร์', 'คณะรัฐศาสตร์', 'คณะสังคมสงเคราะห์ศาสตร์'],
+        majors: ['นิติศาสตร์ (กฎหมายมหาชน/ธุรกิจ)', 'การปกครอง', 'ความสัมพันธ์ระหว่างประเทศ'],
+        careers: ['นักกฎหมาย', 'นักปกครอง', 'นักรัฐศาสตร์']
+      },
+      {
+        id: 'biz',
+        name: 'กลุ่มธุรกิจ การเงิน และการจัดการ',
+        short: 'ธุรกิจและการเงิน',
+        color: '#8B5CF6',
+        strength: 'การวางแผนกลยุทธ์ การบริหารตัวเลข การวิเคราะห์ตลาด และความเป็นผู้ประกอบการ',
+        faculties: ['คณะพาณิชยศาสตร์และการบัญชี', 'คณะบริหารธุรกิจ', 'คณะเศรษฐศาสตร์'],
+        majors: ['การตลาดดิจิทัล', 'การบัญชีและตรวจสอบบัญชี', 'การเงินและการลงทุน'],
+        careers: ['นักการตลาด', 'นักบัญชี', 'นักวิเคราะห์การเงิน']
+      },
+      {
+        id: 'art',
+        name: 'กลุ่มศิลปะ การออกแบบ และการสื่อสาร',
+        short: 'ศิลปะและการออกแบบ',
+        color: '#EC4899',
+        strength: 'ความคิดสร้างสรรค์ สุนทรียภาพ และการสื่อสารแนวคิดผ่านภาพและสื่อดิจิทัล',
+        faculties: ['คณะศิลปกรรมศาสตร์', 'คณะสถาปัตยกรรมศาสตร์', 'คณะนิเทศศาสตร์'],
+        majors: ['การออกแบบนิเทศศิลป์และ UX/UI', 'สถาปัตยกรรมหลัก', 'การผลิตสื่อดิจิทัล'],
+        careers: ['นักออกแบบ', 'สถาปนิก', 'ครีเอทีฟและผู้กำกับศิลป์']
+      }
+    ];
+
+    // คำถามแบบทดสอบ 24 ข้อ (กลุ่มละ 4 ข้อ)
+    const QUIZ_QUESTIONS = [
+      { id: 1, group: 'sci', text: 'ฉันชอบเขียนโปรแกรม แก้โจทย์คณิตศาสตร์ หรือทำการทดลองทางวิทยาศาสตร์' },
+      { id: 2, group: 'sci', text: 'ฉันสนใจเทคโนโลยีปัญญาประดิษฐ์ (AI) หุ่นยนต์ หรือนวัตกรรมดิจิทัล' },
+      { id: 3, group: 'sci', text: 'ฉันสนุกกับการวิเคราะห์ข้อมูล หาเหตุผล และแก้ปัญหาเชิงตรรกะ' },
+      { id: 4, group: 'sci', text: 'ฉันชอบออกแบบโครงสร้าง ระบบการทำงาน หรือประดิษฐ์สิ่งใหม่ ๆ' },
+      { id: 5, group: 'med', text: 'ฉันสนใจกลไกการทำงานของร่างกายมนุษย์ สุขภาพ และการป้องกันโรค' },
+      { id: 6, group: 'med', text: 'ฉันมีความสุขเมื่อได้ดูแล ช่วยเหลือ และให้กำลังใจผู้ป่วยหรือผู้สูงอายุ' },
+      { id: 7, group: 'med', text: 'ฉันชอบศึกษาวิชาชีววิทยา เคมี หรือเรื่องเกี่ยวกับยาและโภชนาการ' },
+      { id: 8, group: 'med', text: 'ฉันมีความรอบคอบและสามารถปฏิบัติงานที่ต้องการความแม่นยำสูงได้' },
+      { id: 9, group: 'hum', text: 'ฉันชอบเรียนรู้ภาษาต่างประเทศ วรรณกรรม หรือวัฒนธรรมของชาติต่าง ๆ' },
+      { id: 10, group: 'hum', text: 'ฉันสนุกกับการสอน อธิบายบทเรียน และถ่ายทอดความรู้ให้ผู้อื่นเข้าใจ' },
+      { id: 11, group: 'hum', text: 'ฉันชอบการเขียนบทความ การเล่าเรื่อง การพูดในที่ชุมชน หรือการแปลภาษา' },
+      { id: 12, group: 'hum', text: 'ฉันสนใจจิตวิทยา การรับฟัง และเข้าใจความรู้สึกนึกคิดของผู้คน' },
+      { id: 13, group: 'soc', text: 'ฉันติดตามข่าวสารบ้านเมือง กฎหมาย สิทธิเสรีภาพ และการเมืองการปกครอง' },
+      { id: 14, group: 'soc', text: 'ฉันชอบการโต้วาที การเจรจาต่อรอง และการหาข้อยุติอย่างเป็นธรรม' },
+      { id: 15, group: 'soc', text: 'ฉันสนใจงานพัฒนาชุมชน นโยบายสาธารณะ หรือการทำงานรับใช้สังคม' },
+      { id: 16, group: 'soc', text: 'ฉันชอบวิเคราะห์ประวัติศาสตร์การเมืองและความสัมพันธ์ระหว่างประเทศ' },
+      { id: 17, group: 'biz', text: 'ฉันสนใจการทำธุรกิจ อีคอมเมิร์ซ การสร้างแบรนด์ และการตลาดออนไลน์' },
+      { id: 18, group: 'biz', text: 'ฉันชอบวางแผนการเงิน การออม การลงทุน หรือการทำบัญชีรายรับ-รายจ่าย' },
+      { id: 19, group: 'biz', text: 'ฉันมีความเป็นผู้นำ ชอบบริหารจัดการทีมและวางแผนงานให้บรรลุเป้าหมาย' },
+      { id: 20, group: 'biz', text: 'ฉันสนใจวิเคราะห์พฤติกรรมผู้บริโภคและแนวโน้มเศรษฐกิจ' },
+      { id: 21, group: 'art', text: 'ฉันชอบวาดภาพ ออกแบบกราฟิก ถ่ายภาพ หรือตัดต่อวิดีโอ' },
+      { id: 22, group: 'art', text: 'ฉันมีจินตนาการสูง ชอบสร้างสรรค์ผลงานที่มีเอกลักษณ์เฉพาะตัว' },
+      { id: 23, group: 'art', text: 'ฉันสนใจงานออกแบบพื้นที่ สถาปัตยกรรม แฟชั่น หรือสื่อโฆษณา' },
+      { id: 24, group: 'art', text: 'ฉันชอบนำเสนอไอเดียผ่านงานศิลปะ ดนตรี หรือสื่อมัลติมีเดีย' }
+    ];
+
+    const LIKERT_OPTIONS = [
+      { score: 5, label: 'ชอบมากที่สุด' },
+      { score: 4, label: 'ชอบ' },
+      { score: 3, label: 'ปานกลาง' },
+      { score: 2, label: 'ไม่ค่อยชอบ' },
+      { score: 1, label: 'ไม่ชอบเลย' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. สถานะของแอปพลิเคชัน (Application State)
+    // -------------------------------------------------------------------------
+    const STATE = {
+      currentPage: 'dashboard',
+      sidebarCollapsed: false,
+      settingsTab: 'users',
+      user: {
+        username: 'admin01',
+        name: 'ครูแนะแนว (Admin)',
+        role: 'Admin',
+        email: 'guidance@school.ac.th',
+        grade: 'งานแนะแนวและศึกษาต่อ'
+      },
+      charts: {}, // เก็บ Chart Instance เพื่อ destroy() ก่อนสร้างใหม่ทุกครั้ง
+      quiz: {
+        started: false,
+        step: 0,
+        answers: {}
+      },
+      selectedResultIndex: 0,
+      quizHistory: [],
+      savedFacultyIds: ['FAC-0001', 'FAC-0005'],
+      studentTable: {
+        page: 1,
+        perPage: 10,
+        search: '',
+        sortField: 'studentCode',
+        sortAsc: true
+      },
+      students: [],
+      users: [],
+      faculties: [],
+      universities: [],
+      curriculums: [],
+      careers: [],
+      studyPlans: []
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. ข้อมูลตัวอย่างเริ่มต้น (Sample Data ครบทุกหน้าและสอดคล้องกับ Code.gs)
+    // -------------------------------------------------------------------------
+    function initDefaultData() {
+      const names = [
+        'ธนกฤต วงศ์สุวรรณ', 'ณัฐณิชา แก้วมณี', 'กิตติภพ เจริญสุข', 'ปภาวรินท์ ศรีสวัสดิ์',
+        'วรัญญู พงษ์ไพบูลย์', 'พิมพ์ชนก รัตนากร', 'ศุภณัฐ บุญมี', 'อภิชญา ทองคำ',
+        'พีรพัฒน์ มั่นคง', 'กัญญารัตน์ ใจดี', 'ชนาธิป อินทร์แก้ว', 'นภัสสร สุขสำราญ',
+        'ภูมิพัฒน์ เลิศล้ำ', 'จิรัชญา พิมพ์ทอง', 'ธีรภัทร แสงจันทร์', 'ชลธิชา ประเสริฐ',
+        'ณรงค์ฤทธิ์ สมบูรณ์', 'แพรวา นาคสุข', 'อัครวินท์ ไชยชนะ', 'เมธาวี กุลบุตร'
+      ];
+      const shortGroups = INTEREST_GROUPS.map(g => g.short);
+      const targetFacs = [
+        'คณะวิศวกรรมศาสตร์', 'คณะแพทยศาสตร์', 'คณะพาณิชยศาสตร์และการบัญชี',
+        'คณะนิติศาสตร์', 'คณะครุศาสตร์', 'คณะศิลปกรรมศาสตร์'
+      ];
+
+      // ข้อมูลนักเรียนตัวอย่าง 20 รายการ (แสดงหน้าละ 10 รายการ = 2 หน้า, เพิ่มได้เป็นหน้า 3)
+      STATE.students = names.map((fullName, i) => ({
+        id: `STU-${String(i + 1).padStart(4, '0')}`,
+        studentCode: `66${String(101 + i).padStart(3, '0')}`,
+        fullName: fullName,
+        grade: i % 2 === 0 ? 'ม.6' : 'ม.5',
+        classroom: `ห้อง ${(i % 4) + 1}`,
+        email: `student${i + 1}@school.ac.th`,
+        interestGroup: shortGroups[i % shortGroups.length],
+        targetFaculty: targetFacs[i % targetFacs.length],
+        gpa: (2.90 + ((i * 7) % 11) * 0.1).toFixed(2)
+      }));
+
+      STATE.users = [
+        { id: 'USR-0001', username: 'admin01', displayName: 'ครูแนะแนว (Admin)', role: 'Admin', email: 'guidance@school.ac.th', grade: 'บุคลากรแนะแนว', status: 'active' },
+        { id: 'USR-0002', username: 'std66101', displayName: 'ธนกฤต วงศ์สุวรรณ', role: 'Student', email: 'student1@school.ac.th', grade: 'ม.6 ห้อง 1', status: 'active' },
+        { id: 'USR-0003', username: 'std66102', displayName: 'ณัฐณิชา แก้วมณี', role: 'Student', email: 'student2@school.ac.th', grade: 'ม.5 ห้อง 2', status: 'active' }
+      ];
+
+      STATE.faculties = [
+        { id: 'FAC-0001', groupId: 'sci', groupName: 'วิทย์และเทคโนโลยี', facultyName: 'คณะวิศวกรรมศาสตร์', majorName: 'วิศวกรรมคอมพิวเตอร์และ AI', description: 'ศึกษาการออกแบบพัฒนาซอฟต์แวร์ ระบบคอมพิวเตอร์ เครือข่าย และปัญญาประดิษฐ์', qualifications: 'แผนวิทย์-คณิต มีพื้นฐานคณิตศาสตร์และตรรกะที่ดี', skills: 'การเขียนโปรแกรม, ภาษาอังกฤษ, การแก้ปัญหา', careers: 'นักพัฒนาซอฟต์แวร์, วิศวกร AI, นักวิทยาศาสตร์ข้อมูล' },
+        { id: 'FAC-0002', groupId: 'med', groupName: 'สุขภาพและการแพทย์', facultyName: 'คณะแพทยศาสตร์ / พยาบาลศาสตร์', majorName: 'แพทยศาสตร์ / พยาบาลวิชาชีพ', description: 'เรียนรู้วิทยาศาสตร์การแพทย์ การตรวจวินิจฉัย และการดูแลรักษาผู้ป่วยแบบองค์รวม', qualifications: 'แผนวิทย์-คณิต เกณฑ์คะแนนสอบ กสพท. / TCAS', skills: 'ความอดทน, ความละเอียดรอบคอบ, ชีววิทยา-เคมี', careers: 'บุคลากรทางการแพทย์, แพทย์, พยาบาลวิชาชีพ' },
+        { id: 'FAC-0003', groupId: 'hum', groupName: 'มนุษยศาสตร์และภาษา', facultyName: 'คณะครุศาสตร์ / ศึกษาศาสตร์', majorName: 'การสอนภาษาอังกฤษ / วิทยาศาสตร์', description: 'ฝึกทักษะการจัดการเรียนรู้ จิตวิทยาการศึกษา การออกแบบสื่อ และการวัดผล', qualifications: 'ทุกแผนการเรียน (ขึ้นอยู่กับสาขาวิชาเอก)', skills: 'การสื่อสาร, การถ่ายทอดความรู้, จิตสาธารณะ', careers: 'ครูและบุคลากรทางการศึกษา, นักวิชาการศึกษา' },
+        { id: 'FAC-0004', groupId: 'soc', groupName: 'สังคมและการปกครอง', facultyName: 'คณะนิติศาสตร์ / รัฐศาสตร์', majorName: 'นิติศาสตร์ / การปกครอง', description: 'ศึกษากฎหมายมหาชน กฎหมายธุรกิจ การบริหารราชการแผ่นดิน และความสัมพันธ์ระหว่างประเทศ', qualifications: 'ทุกแผนการเรียน รักการอ่านและการวิเคราะห์', skills: 'การตีความกฎหมาย, การเขียน, การเจรจา', careers: 'นักกฎหมาย, นักปกครอง, นักรัฐศาสตร์' },
+        { id: 'FAC-0005', groupId: 'biz', groupName: 'ธุรกิจและการเงิน', facultyName: 'คณะพาณิชยศาสตร์และการบัญชี', majorName: 'การตลาดดิจิทัล / การบัญชี', description: 'เรียนรู้กลยุทธ์ธุรกิจ การวิเคราะห์ผู้บริโภค การเงิน การลงทุน และการตรวจสอบบัญชี', qualifications: 'แผนวิทย์-คณิต หรือ ศิลป์-คำนวณ', skills: 'การวิเคราะห์ข้อมูล, การคำนวณ, การนำเสนอ', careers: 'นักการตลาด, นักบัญชี, ผู้ประกอบการ' },
+        { id: 'FAC-0006', groupId: 'art', groupName: 'ศิลปะและการออกแบบ', facultyName: 'คณะศิลปกรรมศาสตร์ / นิเทศศาสตร์', majorName: 'การออกแบบสื่อดิจิทัลและ UX/UI', description: 'สร้างสรรค์งานออกแบบกราฟิก UX/UI แอนิเมชัน และการสื่อสารแบรนด์สมัยใหม่', qualifications: 'ทุกแผนการเรียน มีแฟ้มสะสมผลงาน (Portfolio)', skills: 'ความคิดสร้างสรรค์, โปรแกรมออกแบบ, การเล่าเรื่อง', careers: 'นักออกแบบ, UX/UI Designer, ครีเอทีฟ' }
+      ];
+
+      STATE.universities = [
+        { id: 'UNI-0001', name: 'จุฬาลงกรณ์มหาวิทยาลัย', province: 'กรุงเทพมหานคร', type: 'ภาครัฐ', faculties: 'วิศวกรรมศาสตร์, แพทยศาสตร์, พาณิชยศาสตร์ฯ, อักษรศาสตร์', majors: 'วิศวกรรมคอมพิวเตอร์, แพทยศาสตร์, บัญชี', website: 'https://www.chula.ac.th', tuition: '21,000 - 34,000 บาท/เทอม (โดยประมาณ)', admissionInfo: 'TCAS รอบ 1 - 4' },
+        { id: 'UNI-0002', name: 'มหาวิทยาลัยมหิดล', province: 'นครปฐม', type: 'ภาครัฐ', faculties: 'แพทยศาสตร์, เภสัชศาสตร์, วิทยาศาสตร์, วิศวกรรมศาสตร์', majors: 'แพทยศาสตร์, เภสัชศาสตร์, วิทยาการคอมพิวเตอร์', website: 'https://mahidol.ac.th', tuition: '18,000 - 30,000 บาท/เทอม (โดยประมาณ)', admissionInfo: 'TCAS รอบ 1 - 4' },
+        { id: 'UNI-0003', name: 'มหาวิทยาลัยธรรมศาสตร์', province: 'ปทุมธานี', type: 'ภาครัฐ', faculties: 'นิติศาสตร์, รัฐศาสตร์, เศรษฐศาสตร์, พาณิชยศาสตร์ฯ', majors: 'นิติศาสตร์, การปกครอง, การตลาด', website: 'https://tu.ac.th', tuition: '15,000 - 25,000 บาท/เทอม (โดยประมาณ)', admissionInfo: 'TCAS รอบ 1 - 4' },
+        { id: 'UNI-0004', name: 'มหาวิทยาลัยเชียงใหม่', province: 'เชียงใหม่', type: 'ภาครัฐ', faculties: 'แพทยศาสตร์, วิศวกรรมศาสตร์, มนุษยศาสตร์, วิจิตรศิลป์', majors: 'วิศวกรรมซอฟต์แวร์, ภาษาอังกฤษ, การออกแบบ', website: 'https://www.cmu.ac.th', tuition: '16,000 - 28,000 บาท/เทอม (โดยประมาณ)', admissionInfo: 'TCAS รอบ 1 - 4 (โควตาภาคเหนือ)' },
+        { id: 'UNI-0005', name: 'มหาวิทยาลัยขอนแก่น', province: 'ขอนแก่น', type: 'ภาครัฐ', faculties: 'แพทยศาสตร์, ศึกษาศาสตร์, วิทยาลัยการคอมพิวเตอร์, นิติศาสตร์', majors: 'แพทยศาสตร์, ครูภาษาอังกฤษ, วิทยาการข้อมูล', website: 'https://www.kku.ac.th', tuition: '12,000 - 24,000 บาท/เทอม (โดยประมาณ)', admissionInfo: 'TCAS รอบ 1 - 4 (โควตาภาคอีสาน)' },
+        { id: 'UNI-0006', name: 'มหาวิทยาลัยกรุงเทพ', province: 'ปทุมธานี', type: 'เอกชน', faculties: 'นิเทศศาสตร์, ดิจิทัลมีเดียและศิลปะภาพยนตร์, บริหารธุรกิจ, เทคโนโลยีสารสนเทศ', majors: 'การออกแบบกราฟิก, การตลาดดิจิทัล, วิทยาการคอมพิวเตอร์', website: 'https://www.bu.ac.th', tuition: '35,000 - 52,000 บาท/เทอม (โดยประมาณ)', admissionInfo: 'รับสมัครตรงตลอดปี / กยศ.' }
+      ];
+
+      STATE.curriculums = [
+        { id: 'CUR-01', name: 'วศ.บ. วิศวกรรมคอมพิวเตอร์ (หลักสูตรตัวอย่าง)', level: 'ปริญญาตรี', duration: '4 ปี', subjects: 'Data Structures & Algorithms, Artificial Intelligence, Software Engineering, Computer Networks', tuition: '25,000 บาท/เทอม (ข้อมูลตัวอย่าง — โปรดตรวจสอบกับมหาวิทยาลัย)', qual: 'สำเร็จการศึกษา ม.6 แผนวิทย์-คณิต GPAX ไม่ต่ำกว่า 2.75' },
+        { id: 'CUR-02', name: 'พ.บ. แพทยศาสตรบัณฑิต (หลักสูตรตัวอย่าง)', level: 'ปริญญาตรี', duration: '6 ปี', subjects: 'กายวิภาคศาสตร์, สรีรวิทยา, เภสัชวิทยา, พยาธิวิทยา, คลินิกเวชกรรม', tuition: '28,000 บาท/เทอม (ข้อมูลตัวอย่าง — โปรดตรวจสอบกับมหาวิทยาลัย)', qual: 'สำเร็จการศึกษา ม.6 และผ่านเกณฑ์สอบ TPAT1 / A-Level' },
+        { id: 'CUR-03', name: 'น.บ. นิติศาสตรบัณฑิต (หลักสูตรตัวอย่าง)', level: 'ปริญญาตรี', duration: '4 ปี', subjects: 'กฎหมายแพ่งและพาณิชย์, กฎหมายอาญา, กฎหมายมหาชน, กฎหมายวิธีพิจารณาความ', tuition: '16,000 บาท/เทอม (ข้อมูลตัวอย่าง — โปรดตรวจสอบกับมหาวิทยาลัย)', qual: 'สำเร็จการศึกษา ม.6 ทุกแผนการเรียน' },
+        { id: 'CUR-04', name: 'บธ.บ. การตลาดดิจิทัล (หลักสูตรตัวอย่าง)', level: 'ปริญญาตรี', duration: '4 ปี', subjects: 'Digital Marketing Strategy, Consumer Behavior, Marketing Analytics, Brand Management', tuition: '22,000 บาท/เทอม (ข้อมูลตัวอย่าง — โปรดตรวจสอบกับมหาวิทยาลัย)', qual: 'สำเร็จการศึกษา ม.6 หรือเทียบเท่า' },
+        { id: 'CUR-05', name: 'ค.บ. การศึกษา เอกภาษาอังกฤษ (หลักสูตรตัวอย่าง)', level: 'ปริญญาตรี', duration: '4 ปี', subjects: 'จิตวิทยาการศึกษา, การออกแบบการจัดการเรียนรู้, ภาษาศาสตร์ประยุกต์, การฝึกปฏิบัติการสอน', tuition: '14,000 บาท/เทอม (ข้อมูลตัวอย่าง — โปรดตรวจสอบกับมหาวิทยาลัย)', qual: 'สำเร็จการศึกษา ม.6 และมีผลคะแนน TPAT5 ความถนัดครุศาสตร์' },
+        { id: 'CUR-06', name: 'ศป.บ. การออกแบบนิเทศศิลป์และ UX/UI (หลักสูตรตัวอย่าง)', level: 'ปริญญาตรี', duration: '4 ปี', subjects: 'Typography, User Experience Design, Interactive Media, Visual Storytelling', tuition: '24,000 บาท/เทอม (ข้อมูลตัวอย่าง — โปรดตรวจสอบกับมหาวิทยาลัย)', qual: 'สำเร็จการศึกษา ม.6 และยื่น Portfolio ผลงานออกแบบ' }
+      ];
+
+      // อาชีพครบทั้ง 9 อาชีพตามข้อกำหนด 2.7
+      STATE.careers = [
+        { id: 'CAR-0001', title: 'ครูและบุคลากรทางการศึกษา', groupName: 'มนุษยศาสตร์และภาษา', duties: 'จัดการเรียนการสอน พัฒนาหลักสูตร แนะแนว และส่งเสริมพัฒนาการผู้เรียน', workStyle: 'ปฏิบัติงานในโรงเรียนหรือสถาบันการศึกษา ได้พบปะและสร้างแรงบันดาลใจให้เยาวชน', skills: 'การสื่อสาร, จิตวิทยาการศึกษา, เทคโนโลยีการสอน, ความอดทน', relatedFaculties: 'คณะครุศาสตร์, คณะศึกษาศาสตร์' },
+        { id: 'CAR-0002', title: 'นักกฎหมาย', groupName: 'สังคมและการปกครอง', duties: 'ให้คำปรึกษาทางกฎหมาย ร่างและตรวจสัญญา ว่าความในชั้นศาล หรือปฏิบัติงานสายตุลาการ', workStyle: 'ทำงานในสำนักงานกฎหมาย ฝ่ายกฎหมายองค์กรเอกชน หรือหน่วยงานในกระบวนการยุติธรรม', skills: 'การตีความตัวบทกฎหมาย, การวิเคราะห์, การเขียน, การเจรจาต่อรอง', relatedFaculties: 'คณะนิติศาสตร์' },
+        { id: 'CAR-0003', title: 'นักปกครอง', groupName: 'สังคมและการปกครอง', duties: 'บริหารราชการส่วนภูมิภาค (เช่น ปลัดอำเภอ) ดูแลความสงบเรียบร้อยและพัฒนาคุณภาพชีวิตประชาชน', workStyle: 'ทำงานใกล้ชิดกับประชาชนและหน่วยงานราชการในพื้นที่ มีความรับผิดชอบสูง', skills: 'ภาวะผู้นำ, กฎหมายปกครอง, การประสานงาน, การแก้ปัญหาเฉพาะหน้า', relatedFaculties: 'คณะรัฐศาสตร์, คณะรัฐประศาสนศาสตร์' },
+        { id: 'CAR-0004', title: 'นักรัฐศาสตร์', groupName: 'สังคมและการปกครอง', duties: 'วิเคราะห์นโยบายสาธารณะ การเมืองการปกครอง และความสัมพันธ์ระหว่างประเทศ', workStyle: 'ปฏิบัติงานในกระทรวง กรม องค์กรระหว่างประเทศ สถาบันวิจัย หรือสื่อมวลชน', skills: 'การวิเคราะห์เชิงนโยบาย, ภาษาต่างประเทศ, การวิจัยทางสังคม', relatedFaculties: 'คณะรัฐศาสตร์' },
+        { id: 'CAR-0005', title: 'นักการตลาด', groupName: 'ธุรกิจและการเงิน', duties: 'วางแผนกลยุทธ์การตลาด สร้างแบรนด์ วิเคราะห์พฤติกรรมผู้บริโภค และบริหารแคมเปญดิจิทัล', workStyle: 'ทำงานร่วมกับทีมครีเอทีฟและข้อมูล ปรับตัวตามเทรนด์ผู้บริโภคและเทคโนโลยีตลอดเวลา', skills: 'Digital Marketing, Data Analytics, Storytelling, ความคิดสร้างสรรค์', relatedFaculties: 'คณะบริหารธุรกิจ, คณะพาณิชยศาสตร์และการบัญชี, คณะนิเทศศาสตร์' },
+        { id: 'CAR-0006', title: 'นักบัญชี', groupName: 'ธุรกิจและการเงิน', duties: 'จัดทำงบการเงิน ตรวจสอบบัญชี ควบคุมต้นทุน และวางแผนภาษีให้องค์กรถูกต้องตามมาตรฐาน', workStyle: 'ทำงานเป็นระบบ มีความละเอียดรอบคอบสูง สามารถเติบโตเป็นผู้สอบบัญชีรับอนุญาต (CPA)', skills: 'มาตรฐานการบัญชี, โปรแกรมบัญชีและ Excel, กฎหมายภาษีอากร', relatedFaculties: 'คณะบัญชี, คณะพาณิชยศาสตร์และการบัญชี' },
+        { id: 'CAR-0007', title: 'นักออกแบบ', groupName: 'ศิลปะและการออกแบบ', duties: 'สร้างสรรค์งานกราฟิก UX/UI ผลิตภัณฑ์ หรือสื่อดิจิทัลให้สวยงามและตอบโจทย์ผู้ใช้งาน', workStyle: 'ทำงานในสตูดิโอออกแบบ เอเจนซี่ บริษัทเทคโนโลยี หรือรับงานอิสระ (Freelance)', skills: 'Figma, Adobe Creative Cloud, Design Thinking, การจัดองค์ประกอบศิลป์', relatedFaculties: 'คณะศิลปกรรมศาสตร์, คณะสถาปัตยกรรมศาสตร์, คณะนิเทศศาสตร์' },
+        { id: 'CAR-0008', title: 'นักพัฒนาซอฟต์แวร์', groupName: 'วิทย์และเทคโนโลยี', duties: 'ออกแบบ เขียนโค้ด ทดสอบ และดูแลระบบเว็บแอปพลิเคชัน แอปมือถือ หรือซอฟต์แวร์องค์กร', workStyle: 'ทำงานร่วมกับทีมพัฒนาแบบ Agile สามารถทำงานได้ทั้งในออฟฟิศและ Hybrid/Remote', skills: 'JavaScript, Python, Web Technologies, Database, Problem Solving', relatedFaculties: 'คณะวิศวกรรมศาสตร์, คณะวิทยาศาสตร์ (วิทยาการคอมพิวเตอร์), คณะเทคโนโลยีสารสนเทศ' },
+        { id: 'CAR-0009', title: 'บุคลากรทางการแพทย์', groupName: 'สุขภาพและการแพทย์', duties: 'ตรวจวินิจฉัย รักษาพยาบาล จ่ายยา และฟื้นฟูสุขภาพของผู้ป่วยทั้งร่างกายและจิตใจ', workStyle: 'ปฏิบัติงานในโรงพยาบาล คลินิก หรือหน่วยงานสาธารณสุข ทำงานเป็นทีมสหวิชาชีพ', skills: 'ความรู้ทางการแพทย์และวิทยาศาสตร์สุขภาพ, การตัดสินใจ, ความเห็นอกเห็นใจ', relatedFaculties: 'คณะแพทยศาสตร์, คณะพยาบาลศาสตร์, คณะเภสัชศาสตร์, คณะสหเวชศาสตร์' }
+      ];
+
+      STATE.studyPlans = [
+        { id: 'PLN-0001', studentCode: '66101', studentName: 'ธนกฤต วงศ์สุวรรณ', targetFaculty: 'คณะวิศวกรรมศาสตร์', targetMajor: 'วิศวกรรมคอมพิวเตอร์และ AI', targetUniversity: 'จุฬาลงกรณ์มหาวิทยาลัย', futureCareer: 'นักพัฒนาซอฟต์แวร์', reason: 'ชื่นชอบการเขียนโค้ด พัฒนาเว็บแอปพลิเคชัน และสนใจเทคโนโลยี AI', preparation: 'จัดทำ Portfolio โครงงานคอมพิวเตอร์ และฝึกทำโจทย์ A-Level คณิตศาสตร์-ฟิสิกส์', deadline: 'ธันวาคม 2569 (TCAS รอบ 1)' },
+        { id: 'PLN-0002', studentCode: '66102', studentName: 'ณัฐณิชา แก้วมณี', targetFaculty: 'คณะแพทยศาสตร์', targetMajor: 'แพทยศาสตร์', targetUniversity: 'มหาวิทยาลัยมหิดล', futureCareer: 'บุคลากรทางการแพทย์', reason: 'ตั้งใจช่วยเหลือดูแลผู้ป่วยและถนัดวิชาชีววิทยา-เคมี', preparation: 'เตรียมสอบวิชาเฉพาะ กสพท. (TPAT1) และทบทวนสรุปเนื้อหา A-Level', deadline: 'มีนาคม 2570 (TCAS รอบ 3)' }
+      ];
+
+      STATE.quizHistory = [
+        {
+          id: 'QZR-0001',
+          date: '14 ธ.ค. 2569',
+          studentName: 'ธนกฤต วงศ์สุวรรณ',
+          topGroup: INTEREST_GROUPS[0],
+          scores: { sci: 19, med: 11, hum: 12, soc: 10, biz: 15, art: 14 }
+        },
+        {
+          id: 'QZR-0002',
+          date: '10 ธ.ค. 2569',
+          studentName: 'ณัฐณิชา แก้วมณี',
+          topGroup: INTEREST_GROUPS[1],
+          scores: { sci: 14, med: 19, hum: 13, soc: 11, biz: 12, art: 11 }
+        }
+      ];
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ระบบเชื่อมต่อ Google Sheets ผ่าน JSONP (ไม่ใช้ iframe, ตรวจสอบ callback)
+    // -------------------------------------------------------------------------
+    function isGasReady() {
+      return CONFIG.APP_SCRIPT_URL && CONFIG.APP_SCRIPT_URL.startsWith('https://script.google.com/');
+    }
+
+    function sendGasJsonp(params) {
+      return new Promise((resolve, reject) => {
+        if (!isGasReady()) {
+          resolve({ status: 'local', message: 'บันทึกในโหมดข้อมูลตัวอย่างเรียบร้อยแล้ว' });
+          return;
+        }
+
+        // สร้างชื่อ callback ที่ปลอดภัยตามรูปแบบที่ Code.gs กำหนด
+        const callbackName = 'fyf_jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let isDone = false;
+
+        const timer = setTimeout(() => {
+          if (isDone) return;
+          isDone = true;
+          cleanup();
+          reject(new Error('หมดเวลาการเชื่อมต่อกับ Google Apps Script (Timeout)'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = function (response) {
+          if (isDone) return;
+          isDone = true;
+          cleanup();
+          if (response && response.status === 'error') {
+            reject(new Error(response.message || 'เกิดข้อผิดพลาดจาก Google Sheets'));
+          } else {
+            resolve(response);
+          }
+        };
+
+        // ห้ามส่งรหัสผ่านผ่าน URL
+        const safeParams = { ...params, role: STATE.user.role, callback: callbackName };
+        delete safeParams.password;
+        delete safeParams.passwordHash;
+
+        const qs = new URLSearchParams(safeParams).toString();
+        script.src = `${CONFIG.APP_SCRIPT_URL}?${qs}`;
+        script.onerror = function () {
+          if (isDone) return;
+          isDone = true;
+          cleanup();
+          reject(new Error('ไม่สามารถเรียกใช้งาน Web App URL ได้ กรุณาตรวจสอบสิทธิ์การ Deploy'));
+        };
+
+        document.body.appendChild(script);
+      });
+    }
+
+    // โหลดข้อมูลทั้งหมดจาก Google Sheets กลับมาแสดงบนหน้าเว็บอัตโนมัติ
+    async function syncFromGoogleSheets(showToast = false) {
+      if (!isGasReady()) {
+        if (showToast) {
+          Swal.fire({ icon: 'info', title: 'โหมดข้อมูลตัวอย่าง', text: 'กรุณาระบุ URL ของ Google Apps Script จริงในเมนูตั้งค่าระบบเพื่อซิงค์ข้อมูลออนไลน์', confirmButtonColor: '#5145B5' });
+        }
+        return;
+      }
+
+      try {
+        if (showToast) {
+          Swal.fire({ title: 'กำลังโหลดข้อมูลจาก Google Sheets...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        }
+        const res = await sendGasJsonp({ action: 'readAll' });
+        if (res && res.status === 'success' && res.data) {
+          if (res.data.Students && res.data.Students.length > 0) STATE.students = res.data.Students;
+          if (res.data.Users && res.data.Users.length > 0) STATE.users = res.data.Users;
+          if (res.data.Faculties && res.data.Faculties.length > 0) STATE.faculties = res.data.Faculties;
+          if (res.data.Universities && res.data.Universities.length > 0) STATE.universities = res.data.Universities;
+          if (res.data.Careers && res.data.Careers.length > 0) STATE.careers = res.data.Careers;
+          if (res.data.StudyPlans && res.data.StudyPlans.length > 0) STATE.studyPlans = res.data.StudyPlans;
+          if (res.data.QuizResults && res.data.QuizResults.length > 0) {
+            STATE.quizHistory = res.data.QuizResults.map(r => {
+              let parsedScores = { sci: 12, med: 12, hum: 12, soc: 12, biz: 12, art: 12 };
+              try { parsedScores = JSON.parse(r.scoresJson); } catch (e) {}
+              const grp = INTEREST_GROUPS.find(g => g.name === r.topGroupName || g.id === r.topGroupId) || INTEREST_GROUPS[0];
+              return { id: r.id, date: r.createdAt || '-', studentName: r.studentName, topGroup: grp, scores: parsedScores };
+            });
+          }
+          updateConnectionBadge(true);
+          navigateTo(STATE.currentPage);
+          if (showToast) {
+            Swal.fire({ icon: 'success', title: 'ซิงค์ข้อมูลสำเร็จ', timer: 1300, showConfirmButton: false });
+          }
+        }
+      } catch (err) {
+        if (showToast) {
+          Swal.fire({ icon: 'error', title: 'ซิงค์ข้อมูลไม่สำเร็จ', text: err.message, confirmButtonColor: '#5145B5' });
+        }
+      }
+    }
+
+    function updateConnectionBadge(connected) {
+      const badge = document.getElementById('connectionStatusBadge');
+      if (!badge) return;
+      if (connected) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> เชื่อมต่อ Google Sheets แล้ว`;
+      } else {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#9366D8]"></span> โหมดข้อมูลตัวอย่าง (Local Mode)`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. การควบคุม Sidebar, Hamburger Icon, Top Bar และสิทธิ์ผู้ใช้
+    // -------------------------------------------------------------------------
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      const visibleMenus = SIDEBAR_MENUS.filter(m => m.roles.includes(STATE.user.role));
+
+      nav.innerHTML = visibleMenus.map(m => `
+        <button onclick="navigateTo('${m.id}')"
+          class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[11.5px] text-white/90 hover:bg-white/15 transition ${STATE.currentPage === m.id ? 'active' : ''}"
+          title="${m.label}">
+          <span class="material-icons text-[18px] shrink-0">${m.icon}</span>
+          <span class="sidebar-text truncate">${m.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const wrapper = document.getElementById('mainWrapper');
+      const overlay = document.getElementById('mobileOverlay');
+
+      if (window.innerWidth < 768) {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        sidebar.classList.toggle('-translate-x-full', !isClosed);
+        overlay.classList.toggle('hidden', !isClosed);
+      } else {
+        STATE.sidebarCollapsed = !STATE.sidebarCollapsed;
+        sidebar.classList.toggle('sidebar-collapsed', STATE.sidebarCollapsed);
+        sidebar.classList.toggle('sidebar-expanded', !STATE.sidebarCollapsed);
+        wrapper.classList.toggle('main-collapsed', STATE.sidebarCollapsed);
+        wrapper.classList.toggle('main-expanded', !STATE.sidebarCollapsed);
+
+        // ปรับขนาด Chart.js ให้พอดีกับพื้นที่ใหม่หลัง Sidebar ยืด/หด
+        setTimeout(() => {
+          Object.values(STATE.charts).forEach(chart => {
+            if (chart && typeof chart.resize === 'function') chart.resize();
+          });
+        }, 310);
+      }
+    }
+
+    function toggleUserDropdown() {
+      document.getElementById('userDropdown').classList.toggle('hidden');
+    }
+
+    function applyUserSession(userObj) {
+      STATE.user = userObj;
+      document.getElementById('topUserName').textContent = userObj.name;
+      document.getElementById('sidebarRoleBadge').textContent = userObj.role;
+      document.getElementById('roleSwitchLabel').textContent = `โหมด: ${userObj.role}`;
+
+      const currentMenu = SIDEBAR_MENUS.find(m => m.id === STATE.currentPage);
+      if (currentMenu && !currentMenu.roles.includes(STATE.user.role)) {
+        STATE.currentPage = 'dashboard';
+      }
+      renderSidebar();
+      navigateTo(STATE.currentPage);
+    }
+
+    function quickSwitchRole() {
+      if (STATE.user.role === 'Admin') {
+        applyUserSession({
+          username: 'std66101',
+          name: 'ธนกฤต วงศ์สุวรรณ (Student)',
+          role: 'Student',
+          email: 'student1@school.ac.th',
+          grade: 'ม.6 ห้อง 1'
+        });
+      } else {
+        applyUserSession({
+          username: 'admin01',
+          name: 'ครูแนะแนว (Admin)',
+          role: 'Admin',
+          email: 'guidance@school.ac.th',
+          grade: 'งานแนะแนวและศึกษาต่อ'
+        });
+      }
+    }
+
+    function navigateTo(pageId) {
+      STATE.currentPage = pageId;
+      const menu = SIDEBAR_MENUS.find(m => m.id === pageId) || SIDEBAR_MENUS[0];
+      document.getElementById('topPageTitle').textContent = menu.label;
+      document.getElementById('topPageSubtitle').textContent = menu.subtitle;
+
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('mobileOverlay').classList.add('hidden');
+      }
+
+      renderSidebar();
+      destroyAllCharts();
+
+      const area = document.getElementById('contentArea');
+      area.classList.remove('animate-fade');
+      void area.offsetWidth;
+      area.classList.add('animate-fade');
+
+      const pages = {
+        dashboard: renderDashboard,
+        quiz: renderQuiz,
+        results: renderResults,
+        faculties: renderFaculties,
+        universities: renderUniversities,
+        curriculums: renderCurriculums,
+        careers: renderCareers,
+        plans: renderStudyPlans,
+        students: renderStudentsPage,
+        reports: renderReports,
+        settings: renderSettings
+      };
+
+      if (pages[pageId]) pages[pageId](area);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. การจัดการ Chart.js (ป้องกัน Memory Leak ด้วย destroy() ก่อนสร้างใหม่)
+    // -------------------------------------------------------------------------
+    function destroyAllCharts() {
+      Object.keys(STATE.charts).forEach(id => {
+        if (STATE.charts[id]) {
+          STATE.charts[id].destroy();
+          delete STATE.charts[id];
+        }
+      });
+    }
+
+    function buildChart(canvasId, config) {
+      if (STATE.charts[canvasId]) {
+        STATE.charts[canvasId].destroy();
+      }
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      STATE.charts[canvasId] = new Chart(canvas, config);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. RENDERERS ทั้ง 11 เมนู
+    // -------------------------------------------------------------------------
+
+    // 8.1 Dashboard
+    function renderDashboard(container) {
+      const kpiCards = [
+        { label: 'ผู้ใช้งานทั้งหมด', value: `${STATE.students.length + STATE.users.length}`, sub: 'คนในระบบ', icon: 'groups', bg: 'bg-[#E8E7FF]', color: 'text-[#5145B5]' },
+        { label: 'ทำแบบทดสอบแล้ว', value: `${18 + STATE.quizHistory.length}`, sub: 'ครั้งทั้งหมด', icon: 'fact_check', bg: 'bg-[#FCE7F3]', color: 'text-[#DB2777]' },
+        { label: 'คณะที่สนใจมากที่สุด', value: 'วิศวกรรมศาสตร์', sub: 'อันดับ 1 (28%)', icon: 'school', bg: 'bg-[#E0F2FE]', color: 'text-[#0284C7]' },
+        { label: 'มหาวิทยาลัยยอดนิยม', value: 'จุฬาลงกรณ์ฯ', sub: 'อันดับ 1 (25%)', icon: 'account_balance', bg: 'bg-[#EDE9FE]', color: 'text-[#7C3AED]' },
+        { label: 'กลุ่มอาชีพยอดนิยม', value: 'วิทย์-เทคโนโลยี', sub: 'อันดับ 1 (32%)', icon: 'work', bg: 'bg-[#FCE7F3]', color: 'text-[#9366D8]' },
+        { label: 'แผนศึกษาต่อที่บันทึก', value: `${STATE.studyPlans.length}`, sub: 'แผนเป้าหมาย', icon: 'event_note', bg: 'bg-[#E0F2FE]', color: 'text-[#5145B5]' }
+      ];
+
+      container.innerHTML = `
+        <!-- KPI Cards 6 ใบ -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-5">
+          ${kpiCards.map(c => `
+            <div class="bg-white rounded-xl p-3.5 shadow-sm border border-[#E8E7FF] hover:shadow-md transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10.5px] text-[#77738C] truncate">${c.label}</div>
+                <div class="text-[14px] font-bold text-[#292344] mt-0.5 truncate">${c.value}</div>
+                <div class="text-[10px] text-[#77738C]">${c.sub}</div>
+              </div>
+              <div class="w-9 h-9 rounded-lg ${c.bg} ${c.color} flex items-center justify-center shrink-0">
+                <span class="material-icons text-lg">${c.icon}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- กราฟ Chart.js 3 กราฟ (ครอบด้วย div กำหนดความสูง h-72 ป้องกันกราฟยืด) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+            <h3 class="font-semibold text-[12.5px] mb-3 flex items-center gap-1.5 text-[#292344]">
+              <span class="material-icons text-base text-[#5145B5]">pie_chart</span> สัดส่วนความสนใจ 6 กลุ่มสาขาวิชา
+            </h3>
+            <div class="relative h-72 w-full"><canvas id="chartGroupPie"></canvas></div>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+            <h3 class="font-semibold text-[12.5px] mb-3 flex items-center gap-1.5 text-[#292344]">
+              <span class="material-icons text-base text-[#9366D8]">bar_chart</span> คณะที่นักเรียนสนใจมากที่สุด
+            </h3>
+            <div class="relative h-72 w-full"><canvas id="chartFacultyBar"></canvas></div>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+            <h3 class="font-semibold text-[12.5px] mb-3 flex items-center gap-1.5 text-[#292344]">
+              <span class="material-icons text-base text-[#75B9EC]">show_chart</span> สถิติการทำแบบทดสอบรายเดือน
+            </h3>
+            <div class="relative h-72 w-full"><canvas id="chartQuizLine"></canvas></div>
+          </div>
+        </div>
+
+        <!-- ทางลัดเริ่มต้นใช้งานสำหรับนักเรียน -->
+        <div class="bg-gradient-to-r from-[#5145B5] to-[#9366D8] rounded-2xl p-4 text-white flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+          <div>
+            <div class="font-bold text-[13px]">ยังไม่แน่ใจว่าคณะไหนเหมาะกับตัวคุณใช่ไหม?</div>
+            <div class="text-[11px] text-[#E8E7FF]">ทำแบบทดสอบค้นหาความชอบและความถนัด 24 ข้อ เพื่อวิเคราะห์คณะ มหาวิทยาลัย และอาชีพที่ตรงใจ</div>
+          </div>
+          <button onclick="navigateTo('quiz')" class="btn-pink shrink-0 font-semibold">
+            <span class="material-icons text-base">psychology</span> เริ่มค้นหาตัวเองเลย
+          </button>
+        </div>
+      `;
+
+      buildChart('chartGroupPie', {
+        type: 'doughnut',
+        data: {
+          labels: INTEREST_GROUPS.map(g => g.short),
+          datasets: [{
+            data: [32, 18, 12, 10, 16, 12],
+            backgroundColor: ['#5145B5', '#F09ACB', '#75B9EC', '#9366D8', '#A78BFA', '#F472B6'],
+            borderWidth: 1.5,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 10 }, boxWidth: 10 } }
+          }
+        }
+      });
+
+      buildChart('chartFacultyBar', {
+        type: 'bar',
+        data: {
+          labels: ['วิศวกรรมฯ', 'แพทย์/พยาบาล', 'บริหาร/บัญชี', 'นิติ/รัฐศาสตร์', 'ครุศาสตร์', 'ศิลปกรรมฯ'],
+          datasets: [{
+            label: 'จำนวนนักเรียนที่สนใจ (คน)',
+            data: [15, 11, 10, 7, 6, 8],
+            backgroundColor: ['#5145B5', '#F09ACB', '#75B9EC', '#9366D8', '#A78BFA', '#EC4899'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { font: { family: 'Prompt', size: 10 } } },
+            x: { ticks: { font: { family: 'Prompt', size: 10 } } }
+          }
+        }
+      });
+
+      buildChart('chartQuizLine', {
+        type: 'line',
+        data: {
+          labels: ['ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+          datasets: [{
+            label: 'จำนวนผู้ทำแบบทดสอบ (ครั้ง)',
+            data: [14, 22, 29, 36, 48, 58 + STATE.quizHistory.length],
+            borderColor: '#5145B5',
+            backgroundColor: 'rgba(117, 185, 236, 0.25)',
+            pointBackgroundColor: '#F09ACB',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { font: { family: 'Prompt', size: 10 } } },
+            x: { ticks: { font: { family: 'Prompt', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // 8.2 ค้นหาตัวเอง (แบบทดสอบ 24 ข้อ 6 กลุ่ม 5 ระดับ + Progress Bar)
+    function renderQuiz(container) {
+      if (!STATE.quiz.started) {
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white rounded-2xl p-6 shadow-sm border border-[#E8E7FF] text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#E8E7FF] text-[#5145B5] flex items-center justify-center mb-3">
+              <span class="material-icons text-3xl">psychology</span>
+            </div>
+            <h2 class="text-[15px] font-bold text-[#292344]">แบบทดสอบค้นหาความชอบและความถนัด (24 ข้อ)</h2>
+            <p class="text-[#77738C] mt-1 mb-4">ตอบคำถามตามความรู้สึกจริงของคุณใน 5 ระดับ ระบบจะวิเคราะห์คะแนนทั้ง 6 กลุ่มความสนใจเพื่อแนะนำคณะ สาขาวิชา และอาชีพที่เหมาะสม</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-left mb-5">
+              ${INTEREST_GROUPS.map((g, i) => `
+                <div class="p-2.5 rounded-xl bg-[#F8F7FC] border border-[#E8E7FF] text-[11px] font-medium text-[#5145B5]">
+                  ${i + 1}. ${g.short}
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="startQuiz()" class="btn-primary px-6 py-2">
+              <span class="material-icons text-base">play_arrow</span> เริ่มทำแบบทดสอบ
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const currentQ = QUIZ_QUESTIONS[STATE.quiz.step];
+      const percent = Math.round(((STATE.quiz.step + 1) / QUIZ_QUESTIONS.length) * 100);
+      const selectedScore = STATE.quiz.answers[currentQ.id];
+
+      container.innerHTML = `
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl p-5 shadow-sm border border-[#E8E7FF]">
+          <!-- Progress Bar -->
+          <div class="flex justify-between items-center text-[11px] text-[#77738C] mb-1.5">
+            <span>คำถามข้อที่ <strong>${STATE.quiz.step + 1}</strong> จาก ${QUIZ_QUESTIONS.length} ข้อ</span>
+            <span class="font-semibold text-[#5145B5]">ความคืบหน้า ${percent}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#E8E7FF] rounded-full overflow-hidden mb-5">
+            <div class="h-full bg-gradient-to-r from-[#5145B5] via-[#9366D8] to-[#F09ACB] transition-all duration-300" style="width: ${percent}%"></div>
+          </div>
+
+          <!-- ข้อคำถาม -->
+          <div class="text-[13.5px] font-semibold text-[#292344] mb-4">
+            ${currentQ.id}. ${currentQ.text}
+          </div>
+
+          <!-- ตัวเลือก 5 ระดับ -->
+          <div class="space-y-2 mb-6">
+            ${LIKERT_OPTIONS.map(opt => `
+              <button onclick="chooseQuizOption(${currentQ.id}, ${opt.score})"
+                class="w-full text-left px-4 py-2.5 rounded-xl border transition flex items-center justify-between ${selectedScore === opt.score ? 'bg-[#E8E7FF] border-[#5145B5] text-[#5145B5] font-semibold shadow-xs' : 'bg-white border-[#E8E7FF] hover:bg-[#F8F7FC]'}">
+                <span>${opt.label}</span>
+                <span class="text-[10.5px] px-2.5 py-0.5 rounded-full ${selectedScore === opt.score ? 'bg-[#5145B5] text-white' : 'bg-[#F8F7FC] text-[#77738C]'}">${opt.score} คะแนน</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- ปุ่มควบคุม -->
+          <div class="flex items-center justify-between pt-3 border-t border-[#E8E7FF]">
+            <button onclick="prevQuizStep()" ${STATE.quiz.step === 0 ? 'disabled class="btn-blue opacity-40 cursor-not-allowed"' : 'class="btn-blue"'}>
+              <span class="material-icons text-sm">arrow_back</span> ย้อนกลับ
+            </button>
+            ${STATE.quiz.step < QUIZ_QUESTIONS.length - 1
+              ? `<button onclick="nextQuizStep()" class="btn-primary">ถัดไป <span class="material-icons text-sm">arrow_forward</span></button>`
+              : `<button onclick="finishQuiz()" class="btn-pink font-semibold"><span class="material-icons text-sm">check_circle</span> ส่งคำตอบ</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function startQuiz() {
+      STATE.quiz = { started: true, step: 0, answers: {} };
+      renderQuiz(document.getElementById('contentArea'));
+    }
+
+    function chooseQuizOption(qId, score) {
+      STATE.quiz.answers[qId] = score;
+      renderQuiz(document.getElementById('contentArea'));
+    }
+
+    function prevQuizStep() {
+      if (STATE.quiz.step > 0) {
+        STATE.quiz.step--;
+        renderQuiz(document.getElementById('contentArea'));
+      }
+    }
+
+    function nextQuizStep() {
+      const q = QUIZ_QUESTIONS[STATE.quiz.step];
+      if (!STATE.quiz.answers[q.id]) {
+        Swal.fire({ icon: 'warning', title: 'กรุณาเลือกคำตอบ', text: 'โปรดเลือกระดับความชอบก่อนกดถัดไป', confirmButtonColor: '#5145B5' });
+        return;
+      }
+      STATE.quiz.step++;
+      renderQuiz(document.getElementById('contentArea'));
+    }
+
+    async function finishQuiz() {
+      const q = QUIZ_QUESTIONS[STATE.quiz.step];
+      if (!STATE.quiz.answers[q.id]) {
+        Swal.fire({ icon: 'warning', title: 'กรุณาเลือกคำตอบข้อสุดท้าย', confirmButtonColor: '#5145B5' });
+        return;
+      }
+
+      const scores = { sci: 0, med: 0, hum: 0, soc: 0, biz: 0, art: 0 };
+      QUIZ_QUESTIONS.forEach(item => {
+        scores[item.group] += Number(STATE.quiz.answers[item.id] || 3);
+      });
+
+      const bestGroupId = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+      const bestGroup = INTEREST_GROUPS.find(g => g.id === bestGroupId);
+
+      const newResult = {
+        id: `QZR-${String(STATE.quizHistory.length + 1).padStart(4, '0')}`,
+        date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }),
+        studentName: STATE.user.name,
+        topGroup: bestGroup,
+        scores: scores
+      };
+
+      STATE.quizHistory.unshift(newResult);
+      STATE.selectedResultIndex = 0;
+      STATE.quiz.started = false;
+
+      Swal.fire({ title: 'กำลังบันทึกผลการวิเคราะห์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        await sendGasJsonp({
+          action: 'create',
+          sheet: 'QuizResults',
+          data: JSON.stringify({
+            studentCode: STATE.user.username,
+            studentName: STATE.user.name,
+            topGroupId: bestGroup.id,
+            topGroupName: bestGroup.name,
+            scoresJson: JSON.stringify(scores),
+            recommendedFaculties: bestGroup.faculties.join(', '),
+            recommendedCareers: bestGroup.careers.join(', ')
+          })
+        });
+        Swal.fire({
+          icon: 'success',
+          title: 'วิเคราะห์ผลสำเร็จ!',
+          text: `คุณโดดเด่นด้าน "${bestGroup.name}"`,
+          confirmButtonColor: '#5145B5'
+        }).then(() => navigateTo('results'));
+      } catch (err) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'บันทึกผลในเครื่องแล้ว',
+          text: err.message,
+          confirmButtonColor: '#5145B5'
+        }).then(() => navigateTo('results'));
+      }
+    }
+
+    // 8.3 ผลการค้นหาตัวเอง (กราฟเปรียบเทียบ 6 กลุ่ม + ดูประวัติย้อนหลังได้)
+    function renderResults(container) {
+      if (STATE.quizHistory.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-[#E8E7FF]">
+            <p class="text-[#77738C] mb-3">ยังไม่มีประวัติผลการทำแบบทดสอบ</p>
+            <button onclick="navigateTo('quiz')" class="btn-primary">ไปทำแบบทดสอบค้นหาตัวเอง</button>
+          </div>
+        `;
+        return;
+      }
+
+      const currentRes = STATE.quizHistory[STATE.selectedResultIndex] || STATE.quizHistory[0];
+
+      container.innerHTML = `
+        <!-- แถบเลือกดูประวัติผลทดสอบย้อนหลัง -->
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-[#E8E7FF] mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="material-icons text-base text-[#5145B5]">history</span>
+            <span class="font-medium">เลือกดูประวัติผลการทดสอบ:</span>
+            <select onchange="selectResultHistory(this.value)" class="form-input w-64">
+              ${STATE.quizHistory.map((item, idx) => `
+                <option value="${idx}" ${idx === STATE.selectedResultIndex ? 'selected' : ''}>
+                  #${idx + 1} ${item.studentName} (${item.date}) — ${item.topGroup.short}
+                </option>
+              `).join('')}
+            </select>
+          </div>
+          <button onclick="navigateTo('quiz')" class="btn-primary">
+            <span class="material-icons text-sm">refresh</span> ทำแบบทดสอบใหม่
+          </button>
+        </div>
+
+        <!-- ผลวิเคราะห์และกราฟ Radar เปรียบเทียบ 6 กลุ่ม -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm border border-[#E8E7FF]">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#E8E7FF] text-[#5145B5] text-[10px] font-semibold">กลุ่มที่ได้คะแนนสูงสุด</span>
+              <span class="text-[10.5px] text-[#77738C]">ผู้ทำแบบทดสอบ: ${currentRes.studentName}</span>
+            </div>
+            <h2 class="text-[15px] font-bold text-[#5145B5]">${currentRes.topGroup.name}</h2>
+            <p class="text-[#292344] mt-1.5"><strong>ความถนัดและจุดเด่น:</strong> ${currentRes.topGroup.strength}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+              <div class="p-3 rounded-xl bg-[#F8F7FC] border border-[#E8E7FF]">
+                <div class="font-semibold text-[#5145B5] mb-1">คณะที่เหมาะสม</div>
+                <ul class="list-disc list-inside text-[#77738C] space-y-0.5">
+                  ${currentRes.topGroup.faculties.map(f => `<li>${f}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-[#F8F7FC] border border-[#E8E7FF]">
+                <div class="font-semibold text-[#9366D8] mb-1">สาขาวิชาที่แนะนำ</div>
+                <ul class="list-disc list-inside text-[#77738C] space-y-0.5">
+                  ${currentRes.topGroup.majors.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-[#F8F7FC] border border-[#E8E7FF]">
+                <div class="font-semibold text-[#DB2777] mb-1">อาชีพที่สอดคล้อง</div>
+                <ul class="list-disc list-inside text-[#77738C] space-y-0.5">
+                  ${currentRes.topGroup.careers.map(c => `<li>${c}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[#E8E7FF] flex flex-wrap gap-2">
+              <button onclick="navigateTo('plans')" class="btn-pink">
+                <span class="material-icons text-sm">event_note</span> นำผลไปสร้างแผนศึกษาต่อ
+              </button>
+              <button onclick="navigateTo('faculties')" class="btn-blue">
+                <span class="material-icons text-sm">school</span> ดูรายละเอียดคณะที่แนะนำ
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+            <h3 class="font-semibold text-[12.5px] mb-2 text-[#292344]">กราฟเปรียบเทียบคะแนนทั้ง 6 กลุ่ม</h3>
+            <div class="relative h-72 w-full"><canvas id="chartResultRadar"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      buildChart('chartResultRadar', {
+        type: 'radar',
+        data: {
+          labels: INTEREST_GROUPS.map(g => g.short),
+          datasets: [{
+            label: 'คะแนนที่ได้ (เต็ม 20)',
+            data: INTEREST_GROUPS.map(g => currentRes.scores[g.id] || 0),
+            backgroundColor: 'rgba(147, 102, 216, 0.25)',
+            borderColor: '#5145B5',
+            pointBackgroundColor: '#F09ACB',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              beginAtZero: true,
+              max: 20,
+              ticks: { stepSize: 5, font: { size: 9 } },
+              pointLabels: { font: { family: 'Prompt', size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    function selectResultHistory(idx) {
+      STATE.selectedResultIndex = Number(idx);
+      renderResults(document.getElementById('contentArea'));
+    }
+
+    // 8.4 แนะนำคณะและสาขาวิชา
+    function renderFaculties(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2 flex-1">
+            <input id="facultySearchInput" oninput="filterFaculties()" type="text" placeholder="ค้นหาชื่อคณะ สาขาวิชา หรืออาชีพ..." class="form-input max-w-xs" />
+            <select id="facultyGroupSelect" onchange="filterFaculties()" class="form-input max-w-[200px]">
+              <option value="">ทุกกลุ่มสาขาวิชา</option>
+              ${INTEREST_GROUPS.map(g => `<option value="${g.id}">${g.short}</option>`).join('')}
+            </select>
+          </div>
+          <div class="text-[11px] text-[#77738C]">บันทึกคณะที่สนใจแล้ว: <strong class="text-[#5145B5]">${STATE.savedFacultyIds.length}</strong> รายการ</div>
+        </div>
+        <div id="facultiesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      `;
+      filterFaculties();
+    }
+
+    function filterFaculties() {
+      const kw = (document.getElementById('facultySearchInput')?.value || '').toLowerCase();
+      const grp = document.getElementById('facultyGroupSelect')?.value || '';
+
+      const filtered = STATE.faculties.filter(f =>
+        (!grp || f.groupId === grp) &&
+        (f.facultyName.toLowerCase().includes(kw) || f.majorName.toLowerCase().includes(kw) || f.careers.toLowerCase().includes(kw))
+      );
+
+      document.getElementById('facultiesGrid').innerHTML = filtered.map(f => {
+        const saved = STATE.savedFacultyIds.includes(f.id);
+        return `
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded-full bg-[#E8E7FF] text-[#5145B5] text-[9.5px] font-medium">${f.groupName || ''}</span>
+                  <h3 class="font-bold text-[13px] text-[#5145B5] mt-1">${f.facultyName}</h3>
+                </div>
+                <button onclick="toggleBookmarkFaculty('${f.id}')" class="p-1 rounded-lg hover:bg-[#F8F7FC] ${saved ? 'text-[#F09ACB]' : 'text-gray-300'}" title="บันทึกคณะที่สนใจ">
+                  <span class="material-icons text-xl">${saved ? 'favorite' : 'favorite_border'}</span>
+                </button>
+              </div>
+              <div class="font-semibold text-[#9366D8] text-[11px] mb-2">สาขาวิชา: ${f.majorName}</div>
+              <p class="text-[#77738C] mb-2.5">${f.description}</p>
+              <div class="bg-[#F8F7FC] p-2.5 rounded-lg space-y-1 text-[11px]">
+                <div><strong>คุณสมบัติผู้สมัคร:</strong> ${f.qualifications}</div>
+                <div><strong>ทักษะที่ควรมี:</strong> ${f.skills}</div>
+                <div><strong>อาชีพหลังสำเร็จการศึกษา:</strong> ${f.careers}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full text-center py-8 text-[#77738C]">ไม่พบข้อมูลคณะและสาขาวิชาที่ตรงกับเงื่อนไข</div>';
+    }
+
+    function toggleBookmarkFaculty(id) {
+      if (STATE.savedFacultyIds.includes(id)) {
+        STATE.savedFacultyIds = STATE.savedFacultyIds.filter(x => x !== id);
+      } else {
+        STATE.savedFacultyIds.push(id);
+      }
+      renderFaculties(document.getElementById('contentArea'));
+    }
+
+    // 8.5 ค้นหามหาวิทยาลัย
+    function renderUniversities(container) {
+      const provinces = [...new Set(STATE.universities.map(u => u.province))];
+      container.innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] mb-4 flex flex-wrap gap-2">
+          <input id="uniSearchInput" oninput="filterUniversities()" type="text" placeholder="ค้นหาชื่อมหาวิทยาลัย คณะ หรือสาขาวิชา..." class="form-input max-w-xs" />
+          <select id="uniProvinceSelect" onchange="filterUniversities()" class="form-input max-w-[160px]">
+            <option value="">ทุกจังหวัด</option>
+            ${provinces.map(p => `<option value="${p}">${p}</option>`).join('')}
+          </select>
+          <select id="uniTypeSelect" onchange="filterUniversities()" class="form-input max-w-[150px]">
+            <option value="">ทุกประเภท</option>
+            <option value="ภาครัฐ">ภาครัฐ</option>
+            <option value="เอกชน">เอกชน</option>
+          </select>
+        </div>
+        <div id="universitiesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      `;
+      filterUniversities();
+    }
+
+    function filterUniversities() {
+      const kw = (document.getElementById('uniSearchInput')?.value || '').toLowerCase();
+      const prov = document.getElementById('uniProvinceSelect')?.value || '';
+      const type = document.getElementById('uniTypeSelect')?.value || '';
+
+      const filtered = STATE.universities.filter(u =>
+        (!prov || u.province === prov) &&
+        (!type || u.type === type) &&
+        (u.name.toLowerCase().includes(kw) || u.faculties.toLowerCase().includes(kw) || (u.majors || '').toLowerCase().includes(kw))
+      );
+
+      document.getElementById('universitiesGrid').innerHTML = filtered.map(u => `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] hover:shadow-md transition">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-bold text-[13px] text-[#5145B5]">${u.name}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium ${u.type === 'ภาครัฐ' ? 'bg-[#E8E7FF] text-[#5145B5]' : 'bg-[#FCE7F3] text-[#DB2777]'}">${u.type}</span>
+          </div>
+          <div class="text-[11px] text-[#77738C] mt-0.5 mb-2.5 flex items-center gap-1">
+            <span class="material-icons text-xs text-[#9366D8]">place</span> จังหวัด${u.province}
+          </div>
+          <div class="space-y-1 text-[11px] bg-[#F8F7FC] p-3 rounded-lg">
+            <div><strong>คณะที่เปิดสอน:</strong> ${u.faculties}</div>
+            <div><strong>สาขาวิชาเด่น:</strong> ${u.majors || '-'}</div>
+            <div><strong>ค่าเล่าเรียนโดยประมาณ:</strong> ${u.tuition}</div>
+            <div><strong>ข้อมูลการรับสมัคร:</strong> ${u.admissionInfo}</div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-[#E8E7FF] flex justify-between items-center">
+            <a href="${u.website}" target="_blank" rel="noopener noreferrer" class="text-[#5145B5] hover:underline font-medium inline-flex items-center gap-1 text-[11px]">
+              <span class="material-icons text-sm">open_in_new</span> เข้าชมเว็บไซต์มหาวิทยาลัย
+            </a>
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center py-8 text-[#77738C]">ไม่พบข้อมูลมหาวิทยาลัยที่ค้นหา</div>';
+    }
+
+    // 8.6 ข้อมูลหลักสูตร (ระบุชัดเจนว่าเป็นข้อมูลตัวอย่างที่ต้องตรวจสอบกับมหาวิทยาลัยอีกครั้ง)
+    function renderCurriculums(container) {
+      container.innerHTML = `
+        <div class="bg-[#E8E7FF] border border-[#9366D8]/40 text-[#292344] px-4 py-3 rounded-xl mb-4 flex items-start gap-2.5">
+          <span class="material-icons text-lg text-[#5145B5] shrink-0">info</span>
+          <div class="text-[11px]">
+            <strong class="text-[#5145B5]">คำชี้แจงสำคัญ:</strong> รายละเอียดค่าเทอม รายวิชา และคุณสมบัติการสมัครด้านล่างนี้เป็น <strong>ข้อมูลตัวอย่างเบื้องต้น</strong> สำหรับประกอบการวางแผนเท่านั้น นักเรียนควรตรวจสอบประกาศระเบียบการรับสมัครล่าสุดจากเว็บไซต์ของมหาวิทยาลัยโดยตรงอีกครั้ง
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${STATE.curriculums.map(c => `
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h3 class="font-bold text-[13px] text-[#5145B5]">${c.name}</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0284C7] text-[10px] shrink-0">${c.level} • ${c.duration}</span>
+              </div>
+              <div class="space-y-1.5 text-[11px] text-[#77738C]">
+                <div><strong class="text-[#292344]">รายวิชาที่สำคัญ:</strong> ${c.subjects}</div>
+                <div><strong class="text-[#292344]">ค่าเทอมโดยประมาณ:</strong> <span class="text-[#5145B5] font-medium">${c.tuition}</span></div>
+                <div><strong class="text-[#292344]">คุณสมบัติการสมัคร:</strong> ${c.qual}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 8.7 แนะแนวอาชีพ (ครบ 9 อาชีพหลัก + ค้นหา/กรองได้)
+    function renderCareers(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] mb-4 flex flex-wrap gap-2">
+          <input id="careerSearchInput" oninput="filterCareers()" type="text" placeholder="ค้นหาชื่ออาชีพ ทักษะ หรือคณะที่เกี่ยวข้อง..." class="form-input max-w-xs" />
+          <select id="careerGroupSelect" onchange="filterCareers()" class="form-input max-w-[200px]">
+            <option value="">ทุกกลุ่มความสนใจ</option>
+            ${INTEREST_GROUPS.map(g => `<option value="${g.short}">${g.short}</option>`).join('')}
+          </select>
+        </div>
+        <div id="careersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      `;
+      filterCareers();
+    }
+
+    function filterCareers() {
+      const kw = (document.getElementById('careerSearchInput')?.value || '').toLowerCase();
+      const grp = document.getElementById('careerGroupSelect')?.value || '';
+
+      const filtered = STATE.careers.filter(c =>
+        (!grp || c.groupName === grp) &&
+        (c.title.toLowerCase().includes(kw) || c.skills.toLowerCase().includes(kw) || c.relatedFaculties.toLowerCase().includes(kw))
+      );
+
+      document.getElementById('careersGrid').innerHTML = filtered.map(c => `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-bold text-[13px] text-[#5145B5]">${c.title}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-[#E8E7FF] text-[#5145B5] text-[10px]">${c.groupName}</span>
+            </div>
+            <div class="space-y-1.5 text-[11px] text-[#77738C]">
+              <div><strong class="text-[#292344]">หน้าที่รับผิดชอบ:</strong> ${c.duties}</div>
+              <div><strong class="text-[#292344]">ลักษณะงาน:</strong> ${c.workStyle}</div>
+              <div><strong class="text-[#292344]">ทักษะที่จำเป็น:</strong> ${c.skills}</div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-[#E8E7FF] text-[11px]">
+            <strong class="text-[#9366D8]">คณะที่สามารถเรียนต่อได้:</strong> ${c.relatedFaculties}
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center py-8 text-[#77738C]">ไม่พบข้อมูลอาชีพที่ค้นหา</div>';
+    }
+
+    // 8.8 วางแผนศึกษาต่อ (เพิ่ม แก้ไข ลบ และบันทึกข้อมูลลง StudyPlans)
+    function renderStudyPlans(container) {
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="text-[12px] text-[#77738C]">แผนการศึกษาต่อทั้งหมด <strong>${STATE.studyPlans.length}</strong> แผน</div>
+          <button onclick="openStudyPlanModal()" class="btn-primary">
+            <span class="material-icons text-sm">add</span> สร้างแผนการศึกษาต่อใหม่
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${STATE.studyPlans.map(p => `
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] hover:shadow-md transition">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] text-[#77738C]">ผู้วางแผน: ${p.studentName || STATE.user.name}</span>
+                  <h3 class="font-bold text-[13px] text-[#5145B5]">${p.targetFaculty} — ${p.targetMajor}</h3>
+                  <div class="text-[11px] font-medium text-[#9366D8]">${p.targetUniversity}</div>
+                </div>
+                <div class="flex gap-1">
+                  <button onclick="openStudyPlanModal('${p.id}')" class="p-1 text-[#75B9EC] hover:bg-[#F8F7FC] rounded" title="แก้ไข"><span class="material-icons text-base">edit</span></button>
+                  <button onclick="deleteStudyPlan('${p.id}')" class="p-1 text-rose-500 hover:bg-rose-50 rounded" title="ลบ"><span class="material-icons text-base">delete</span></button>
+                </div>
+              </div>
+              <div class="mt-3 p-3 rounded-lg bg-[#F8F7FC] space-y-1 text-[11px] text-[#77738C]">
+                <div><strong class="text-[#292344]">อาชีพในอนาคต:</strong> ${p.futureCareer}</div>
+                <div><strong class="text-[#292344]">เหตุผลที่เลือก:</strong> ${p.reason || '-'}</div>
+                <div><strong class="text-[#292344]">สิ่งที่ต้องเตรียมตัว:</strong> ${p.preparation || '-'}</div>
+                <div><strong class="text-[#292344]">เป้าหมายและกำหนดเวลา:</strong> <span class="text-[#5145B5] font-medium">${p.deadline || '-'}</span></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openStudyPlanModal(planId = null) {
+      const p = planId ? STATE.studyPlans.find(x => x.id === planId) : {};
+      openModal(planId ? 'แก้ไขแผนการศึกษาต่อ' : 'สร้างแผนการศึกษาต่อใหม่', `
+        <form onsubmit="saveStudyPlan(event, '${planId || ''}')" class="space-y-2.5">
+          <div><label class="block mb-1 font-medium">คณะเป้าหมาย *</label><input required name="targetFaculty" value="${p.targetFaculty || ''}" placeholder="เช่น คณะวิศวกรรมศาสตร์" class="form-input" /></div>
+          <div><label class="block mb-1 font-medium">สาขาวิชาเป้าหมาย *</label><input required name="targetMajor" value="${p.targetMajor || ''}" placeholder="เช่น วิศวกรรมคอมพิวเตอร์" class="form-input" /></div>
+          <div><label class="block mb-1 font-medium">มหาวิทยาลัยเป้าหมาย *</label><input required name="targetUniversity" value="${p.targetUniversity || ''}" placeholder="เช่น จุฬาลงกรณ์มหาวิทยาลัย" class="form-input" /></div>
+          <div><label class="block mb-1 font-medium">อาชีพในอนาคต *</label><input required name="futureCareer" value="${p.futureCareer || ''}" placeholder="เช่น นักพัฒนาซอฟต์แวร์" class="form-input" /></div>
+          <div><label class="block mb-1 font-medium">เหตุผลที่เลือก</label><input name="reason" value="${p.reason || ''}" class="form-input" /></div>
+          <div><label class="block mb-1 font-medium">สิ่งที่ต้องเตรียมตัว</label><textarea name="preparation" rows="2" class="form-input">${p.preparation || ''}</textarea></div>
+          <div><label class="block mb-1 font-medium">เป้าหมายและกำหนดเวลา</label><input name="deadline" value="${p.deadline || ''}" placeholder="เช่น ธันวาคม 2569 (TCAS รอบ 1)" class="form-input" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-lg border border-[#E8E7FF]">ยกเลิก</button>
+            <button type="submit" class="btn-primary">บันทึกแผนศึกษาต่อ</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveStudyPlan(e, planId) {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      formData.studentCode = STATE.user.username;
+      formData.studentName = STATE.user.name;
+
+      Swal.fire({ title: 'กำลังบันทึกแผนศึกษาต่อ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        if (planId) {
+          const idx = STATE.studyPlans.findIndex(x => x.id === planId);
+          STATE.studyPlans[idx] = { ...STATE.studyPlans[idx], ...formData };
+          await sendGasJsonp({ action: 'update', sheet: 'StudyPlans', data: JSON.stringify(STATE.studyPlans[idx]) });
+        } else {
+          const created = { id: `PLN-${String(STATE.studyPlans.length + 1).padStart(4, '0')}`, ...formData };
+          const res = await sendGasJsonp({ action: 'create', sheet: 'StudyPlans', data: JSON.stringify(created) });
+          if (res && res.id) created.id = res.id;
+          STATE.studyPlans.unshift(created);
+        }
+        closeModal();
+        Swal.fire({ icon: 'success', title: 'บันทึกแผนเรียบร้อยแล้ว', timer: 1200, showConfirmButton: false });
+        renderStudyPlans(document.getElementById('contentArea'));
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message, confirmButtonColor: '#5145B5' });
+      }
+    }
+
+    function deleteStudyPlan(planId) {
+      Swal.fire({
+        title: 'ยืนยันการลบแผนศึกษาต่อ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#5145B5',
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก'
+      }).then(async res => {
+        if (res.isConfirmed) {
+          Swal.fire({ title: 'กำลังลบข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          STATE.studyPlans = STATE.studyPlans.filter(x => x.id !== planId);
+          await sendGasJsonp({ action: 'delete', sheet: 'StudyPlans', id: planId }).catch(() => {});
+          Swal.fire({ icon: 'success', title: 'ลบข้อมูลแล้ว', timer: 1000, showConfirmButton: false });
+          renderStudyPlans(document.getElementById('contentArea'));
+        }
+      });
+    }
+
+    // 8.9 จัดการข้อมูลนักเรียน (Tailwind DataTables 20 รายการ หน้าละ 10, Sort, Search, Pagination, Modal)
+    function renderStudentsPage(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <input id="studentSearchBox" value="${STATE.studentTable.search}" oninput="handleStudentSearch(this.value)" type="text" placeholder="ค้นหารหัสนักเรียน ชื่อ คณะ กลุ่มความสนใจ..." class="form-input w-64" />
+            </div>
+            <button onclick="openStudentModal()" class="btn-primary">
+              <span class="material-icons text-sm">person_add</span> เพิ่มข้อมูลนักเรียน
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-lg border border-[#E8E7FF]">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#F8F7FC] text-[#5145B5] border-b border-[#E8E7FF] text-[11px] select-none">
+                  <th onclick="sortStudentColumn('studentCode')" class="p-2.5 cursor-pointer hover:bg-[#E8E7FF]/60">รหัสนักเรียน ↕</th>
+                  <th onclick="sortStudentColumn('fullName')" class="p-2.5 cursor-pointer hover:bg-[#E8E7FF]/60">ชื่อ-นามสกุล ↕</th>
+                  <th onclick="sortStudentColumn('grade')" class="p-2.5 cursor-pointer hover:bg-[#E8E7FF]/60">ระดับชั้น ↕</th>
+                  <th onclick="sortStudentColumn('interestGroup')" class="p-2.5 cursor-pointer hover:bg-[#E8E7FF]/60">กลุ่มความสนใจ ↕</th>
+                  <th onclick="sortStudentColumn('targetFaculty')" class="p-2.5 cursor-pointer hover:bg-[#E8E7FF]/60">คณะเป้าหมาย ↕</th>
+                  <th onclick="sortStudentColumn('gpa')" class="p-2.5 cursor-pointer hover:bg-[#E8E7FF]/60">GPAX ↕</th>
+                  <th class="p-2.5 text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody" class="divide-y divide-[#E8E7FF] text-[11.5px]"></tbody>
+            </table>
+          </div>
+
+          <!-- Pagination & Showing x to x of x entries -->
+          <div id="studentPaginationBar" class="flex flex-wrap items-center justify-between gap-2 mt-4 text-[11px] text-[#77738C]"></div>
+        </div>
+      `;
+      renderStudentRows();
+    }
+
+    function renderStudentRows() {
+      const { page, perPage, search, sortField, sortAsc } = STATE.studentTable;
+      const kw = search.toLowerCase();
+
+      let list = STATE.students.filter(s =>
+        String(s.studentCode).toLowerCase().includes(kw) ||
+        String(s.fullName).toLowerCase().includes(kw) ||
+        String(s.interestGroup).toLowerCase().includes(kw) ||
+        String(s.targetFaculty).toLowerCase().includes(kw)
+      );
+
+      list.sort((a, b) => {
+        const valA = String(a[sortField] || '');
+        const valB = String(b[sortField] || '');
+        return sortAsc ? valA.localeCompare(valB, 'th', { numeric: true }) : valB.localeCompare(valA, 'th', { numeric: true });
+      });
+
+      const totalEntries = list.length;
+      const totalPages = Math.max(1, Math.ceil(totalEntries / perPage));
+      const currentPage = Math.min(Math.max(1, page), totalPages);
+      STATE.studentTable.page = currentPage;
+
+      const startIndex = (currentPage - 1) * perPage;
+      const sliceItems = list.slice(startIndex, startIndex + perPage);
+
+      document.getElementById('studentTableBody').innerHTML = sliceItems.map(s => `
+        <tr class="hover:bg-[#F8F7FC] transition">
+          <td class="p-2.5 font-semibold text-[#5145B5]">${s.studentCode}</td>
+          <td class="p-2.5 font-medium">${s.fullName}</td>
+          <td class="p-2.5">${s.grade} ${s.classroom}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full bg-[#E8E7FF] text-[#5145B5] text-[10px]">${s.interestGroup}</span></td>
+          <td class="p-2.5">${s.targetFaculty}</td>
+          <td class="p-2.5 font-semibold">${s.gpa}</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <button onclick="openStudentModal('${s.id}')" class="p-1 text-[#75B9EC] hover:bg-[#E8E7FF] rounded" title="แก้ไข"><span class="material-icons text-base">edit</span></button>
+            <button onclick="deleteStudentRecord('${s.id}')" class="p-1 text-rose-500 hover:bg-rose-50 rounded" title="ลบ"><span class="material-icons text-base">delete</span></button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="p-6 text-center text-[#77738C]">ไม่พบข้อมูลนักเรียนที่ค้นหา</td></tr>';
+
+      const fromEntry = totalEntries === 0 ? 0 : startIndex + 1;
+      const toEntry = Math.min(startIndex + perPage, totalEntries);
+
+      // แสดงปุ่มตัวเลขหน้า (1, 2, 3...)
+      let pageButtons = '';
+      const displayMaxPages = Math.max(totalPages, 1);
+      for (let p = 1; p <= displayMaxPages; p++) {
+        pageButtons += `
+          <button onclick="changeStudentPage(${p})"
+            class="px-2.5 py-1 rounded-md border transition ${p === currentPage ? 'bg-[#5145B5] text-white border-[#5145B5]' : 'bg-white border-[#E8E7FF] hover:bg-[#F8F7FC]'}">
+            ${p}
+          </button>
+        `;
+      }
+
+      document.getElementById('studentPaginationBar').innerHTML = `
+        <div>Showing ${fromEntry} to ${toEntry} of ${totalEntries} entries</div>
+        <div class="flex items-center gap-1">
+          <button onclick="changeStudentPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled class="px-2.5 py-1 rounded-md border border-[#E8E7FF] opacity-40 cursor-not-allowed"' : 'class="px-2.5 py-1 rounded-md border border-[#E8E7FF] hover:bg-[#F8F7FC]"'}>Previous</button>
+          ${pageButtons}
+          <button onclick="changeStudentPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled class="px-2.5 py-1 rounded-md border border-[#E8E7FF] opacity-40 cursor-not-allowed"' : 'class="px-2.5 py-1 rounded-md border border-[#E8E7FF] hover:bg-[#F8F7FC]"'}>Next</button>
+        </div>
+      `;
+    }
+
+    function handleStudentSearch(val) {
+      STATE.studentTable.search = val;
+      STATE.studentTable.page = 1;
+      renderStudentRows();
+    }
+
+    function changeStudentPage(p) {
+      STATE.studentTable.page = p;
+      renderStudentRows();
+    }
+
+    function sortStudentColumn(field) {
+      if (STATE.studentTable.sortField === field) {
+        STATE.studentTable.sortAsc = !STATE.studentTable.sortAsc;
+      } else {
+        STATE.studentTable.sortField = field;
+        STATE.studentTable.sortAsc = true;
+      }
+      renderStudentRows();
+    }
+
+    function openStudentModal(stuId = null) {
+      const s = stuId ? STATE.students.find(x => x.id === stuId) : {};
+      openModal(stuId ? 'แก้ไขข้อมูลนักเรียน' : 'เพิ่มข้อมูลนักเรียนใหม่', `
+        <form onsubmit="saveStudentRecord(event, '${stuId || ''}')" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block mb-1 font-medium">รหัสนักเรียน *</label><input required name="studentCode" value="${s.studentCode || ''}" placeholder="เช่น 66121" class="form-input" /></div>
+            <div><label class="block mb-1 font-medium">เกรดเฉลี่ยสะสม (GPAX) *</label><input required type="number" step="0.01" min="0" max="4" name="gpa" value="${s.gpa || '3.50'}" class="form-input" /></div>
+          </div>
+          <div><label class="block mb-1 font-medium">ชื่อ-นามสกุล *</label><input required name="fullName" value="${s.fullName || ''}" placeholder="ชื่อ นามสกุล" class="form-input" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block mb-1 font-medium">ระดับชั้น</label>
+              <select name="grade" class="form-input">
+                <option ${s.grade === 'ม.4' ? 'selected' : ''}>ม.4</option>
+                <option ${s.grade === 'ม.5' ? 'selected' : ''}>ม.5</option>
+                <option ${s.grade === 'ม.6' || !s.grade ? 'selected' : ''}>ม.6</option>
+              </select>
+            </div>
+            <div><label class="block mb-1 font-medium">ห้องเรียน</label><input name="classroom" value="${s.classroom || 'ห้อง 1'}" class="form-input" /></div>
+          </div>
+          <div><label class="block mb-1 font-medium">อีเมล</label><input type="email" name="email" value="${s.email || ''}" placeholder="student@school.ac.th" class="form-input" /></div>
+          <div>
+            <label class="block mb-1 font-medium">กลุ่มความสนใจ</label>
+            <select name="interestGroup" class="form-input">
+              ${INTEREST_GROUPS.map(g => `<option ${s.interestGroup === g.short ? 'selected' : ''}>${g.short}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block mb-1 font-medium">คณะเป้าหมาย *</label><input required name="targetFaculty" value="${s.targetFaculty || ''}" placeholder="เช่น คณะวิศวกรรมศาสตร์" class="form-input" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3 py-1.5 rounded-lg border border-[#E8E7FF]">ยกเลิก</button>
+            <button type="submit" class="btn-primary">บันทึกข้อมูล</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveStudentRecord(e, stuId) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+
+      // ตรวจสอบรหัสนักเรียนซ้ำฝั่งหน้าเว็บก่อนบันทึก
+      const dup = STATE.students.some(x => x.studentCode === fd.studentCode && x.id !== stuId);
+      if (dup) {
+        Swal.fire({ icon: 'error', title: 'ข้อมูลซ้ำ', text: `รหัสนักเรียน ${fd.studentCode} มีอยู่ในระบบแล้ว`, confirmButtonColor: '#5145B5' });
+        return;
+      }
+
+      Swal.fire({ title: 'กำลังบันทึกข้อมูลนักเรียน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        if (stuId) {
+          const idx = STATE.students.findIndex(x => x.id === stuId);
+          STATE.students[idx] = { ...STATE.students[idx], ...fd };
+          await sendGasJsonp({ action: 'update', sheet: 'Students', data: JSON.stringify(STATE.students[idx]) });
+        } else {
+          const newStu = { id: `STU-${String(STATE.students.length + 1).padStart(4, '0')}`, ...fd };
+          const res = await sendGasJsonp({ action: 'create', sheet: 'Students', data: JSON.stringify(newStu) });
+          if (res && res.id) newStu.id = res.id;
+          STATE.students.unshift(newStu);
+        }
+        closeModal();
+        Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', timer: 1200, showConfirmButton: false });
+        renderStudentRows();
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'บันทึกไม่สำเร็จ', text: err.message, confirmButtonColor: '#5145B5' });
+      }
+    }
+
+    function deleteStudentRecord(stuId) {
+      Swal.fire({
+        title: 'ยืนยันการลบข้อมูลนักเรียน?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#5145B5',
+        confirmButtonText: 'ยืนยันลบ',
+        cancelButtonText: 'ยกเลิก'
+      }).then(async res => {
+        if (res.isConfirmed) {
+          Swal.fire({ title: 'กำลังลบข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          STATE.students = STATE.students.filter(x => x.id !== stuId);
+          await sendGasJsonp({ action: 'delete', sheet: 'Students', id: stuId }).catch(() => {});
+          Swal.fire({ icon: 'success', title: 'ลบข้อมูลเรียบร้อย', timer: 1000, showConfirmButton: false });
+          renderStudentRows();
+        }
+      });
+    }
+
+    // 8.10 รายงานผล (เลือกช่วงเวลา + ส่งออก CSV)
+    function renderReports(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF] mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="font-medium">เลือกช่วงเวลา:</label>
+            <select id="reportRangeSelect" onchange="updateReportSummary()" class="form-input w-48">
+              <option value="all">ทั้งหมด (ปีการศึกษา 2569)</option>
+              <option value="term2">ภาคเรียนที่ 2 / 2569</option>
+              <option value="term1">ภาคเรียนที่ 1 / 2569</option>
+            </select>
+          </div>
+          <button onclick="exportReportToCSV()" class="btn-primary">
+            <span class="material-icons text-sm">download</span> ส่งออกรายงานเป็น CSV
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+            <h3 class="font-bold text-[13px] text-[#5145B5] mb-3">สรุปสถิติการแนะแนวและวางแผนศึกษาต่อ</h3>
+            <div class="divide-y divide-[#E8E7FF] text-[12px]">
+              <div class="py-2 flex justify-between"><span>จำนวนผู้ทำแบบทดสอบค้นหาตัวเอง</span><strong>${18 + STATE.quizHistory.length} ครั้ง</strong></div>
+              <div class="py-2 flex justify-between"><span>คณะและสาขาที่ได้รับความสนใจอันดับ 1</span><strong class="text-[#5145B5]">คณะวิศวกรรมศาสตร์ (วิศวกรรมคอมพิวเตอร์)</strong></div>
+              <div class="py-2 flex justify-between"><span>มหาวิทยาลัยที่ได้รับความสนใจอันดับ 1</span><strong>จุฬาลงกรณ์มหาวิทยาลัย</strong></div>
+              <div class="py-2 flex justify-between"><span>อาชีพที่นักเรียนเลือกมากที่สุด</span><strong>นักพัฒนาซอฟต์แวร์ / บุคลากรทางการแพทย์</strong></div>
+              <div class="py-2 flex justify-between"><span>จำนวนแผนการศึกษาต่อที่บันทึกไว้</span><strong>${STATE.studyPlans.length} แผน</strong></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]">
+            <h3 class="font-bold text-[13px] text-[#5145B5] mb-3">สถิติความสนใจจำแนกตามกลุ่มอาชีพ</h3>
+            <div class="relative h-64 w-full"><canvas id="chartReportSummary"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      buildChart('chartReportSummary', {
+        type: 'bar',
+        data: {
+          labels: INTEREST_GROUPS.map(g => g.short),
+          datasets: [{
+            label: 'จำนวนนักเรียน (คน)',
+            data: [16, 11, 7, 6, 9, 8],
+            backgroundColor: ['#5145B5', '#F09ACB', '#75B9EC', '#9366D8', '#A78BFA', '#EC4899'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function updateReportSummary() {
+      Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'อัปเดตข้อมูลตามช่วงเวลาแล้ว', showConfirmButton: false, timer: 1200 });
+    }
+
+    function exportReportToCSV() {
+      const headers = ['รหัสนักเรียน', 'ชื่อ-นามสกุล', 'ระดับชั้น', 'ห้อง', 'กลุ่มความสนใจ', 'คณะเป้าหมาย', 'GPAX'];
+      const rows = STATE.students.map(s => [s.studentCode, s.fullName, s.grade, s.classroom, s.interestGroup, s.targetFaculty, s.gpa]);
+      const csvString = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FIND_YOUR_FUTURE_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 8.11 ตั้งค่าระบบ (ครบทั้ง 5 ส่วนตามข้อกำหนด 2.11)
+    function renderSettings(container) {
+      const tabs = [
+        { id: 'users', label: 'จัดการข้อมูลผู้ใช้งาน' },
+        { id: 'faculties', label: 'จัดการข้อมูลคณะและสาขา' },
+        { id: 'universities', label: 'จัดการข้อมูลมหาวิทยาลัย' },
+        { id: 'quizCats', label: 'จัดการหมวดหมู่แบบทดสอบ' },
+        { id: 'general', label: 'ตั้งค่าระบบทั่วไป & Google Sheets' }
+      ];
+
+      container.innerHTML = `
+        <div class="flex flex-wrap gap-1.5 mb-4">
+          ${tabs.map(t => `
+            <button onclick="switchSettingsTab('${t.id}')"
+              class="px-3 py-1.5 rounded-lg text-[11.5px] font-medium transition ${STATE.settingsTab === t.id ? 'bg-[#5145B5] text-white shadow-xs' : 'bg-white text-[#292344] border border-[#E8E7FF] hover:bg-[#F8F7FC]'}">
+              ${t.label}
+            </button>
+          `).join('')}
+        </div>
+        <div id="settingsTabContent" class="bg-white rounded-xl p-4 shadow-sm border border-[#E8E7FF]"></div>
+      `;
+
+      renderSettingsTabBody();
+    }
+
+    function switchSettingsTab(tabId) {
+      STATE.settingsTab = tabId;
+      renderSettings(document.getElementById('contentArea'));
+    }
+
+    function renderSettingsTabBody() {
+      const box = document.getElementById('settingsTabContent');
+      if (!box) return;
+
+      if (STATE.settingsTab === 'users') {
+        box.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-[13px] text-[#5145B5]">รายการผู้ใช้งานในระบบ (${STATE.users.length} บัญชี)</h3>
+            <button onclick="openAddUserModal()" class="btn-primary"><span class="material-icons text-sm">add</span> เพิ่มผู้ใช้งาน</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead><tr class="bg-[#F8F7FC] text-[#5145B5] border-b border-[#E8E7FF]">
+                <th class="p-2">Username</th><th class="p-2">ชื่อแสดงผล</th><th class="p-2">สิทธิ์ (Role)</th><th class="p-2">อีเมล</th><th class="p-2 text-center">ลบ</th>
+              </tr></thead>
+              <tbody class="divide-y divide-[#E8E7FF]">
+                ${STATE.users.map(u => `
+                  <tr>
+                    <td class="p-2 font-medium">${u.username}</td>
+                    <td class="p-2">${u.displayName}</td>
+                    <td class="p-2"><span class="px-2 py-0.5 rounded-full text-[10px] ${u.role === 'Admin' ? 'bg-[#E8E7FF] text-[#5145B5]' : 'bg-[#FCE7F3] text-[#DB2777]'}">${u.role}</span></td>
+                    <td class="p-2">${u.email}</td>
+                    <td class="p-2 text-center"><button onclick="deleteSettingItem('users', '${u.id}', 'Users')" class="text-rose-500 hover:underline">ลบ</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (STATE.settingsTab === 'faculties') {
+        box.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-[13px] text-[#5145B5]">ข้อมูลคณะและสาขาวิชา (${STATE.faculties.length} รายการ)</h3>
+            <button onclick="openAddFacultyModal()" class="btn-primary"><span class="material-icons text-sm">add</span> เพิ่มคณะและสาขา</button>
+          </div>
+          <div class="space-y-2">
+            ${STATE.faculties.map(f => `
+              <div class="p-2.5 rounded-lg bg-[#F8F7FC] flex justify-between items-center">
+                <div><strong>${f.facultyName}</strong> — สาขา${f.majorName} <span class="text-[#77738C]">(${f.groupName})</span></div>
+                <button onclick="deleteSettingItem('faculties', '${f.id}', 'Faculties')" class="text-rose-500 text-[11px] hover:underline">ลบ</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (STATE.settingsTab === 'universities') {
+        box.innerHTML = `
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-[13px] text-[#5145B5]">ข้อมูลมหาวิทยาลัย (${STATE.universities.length} แห่ง)</h3>
+            <button onclick="openAddUniversityModal()" class="btn-primary"><span class="material-icons text-sm">add</span> เพิ่มมหาวิทยาลัย</button>
+          </div>
+          <div class="space-y-2">
+            ${STATE.universities.map(u => `
+              <div class="p-2.5 rounded-lg bg-[#F8F7FC] flex justify-between items-center">
+                <div><strong>${u.name}</strong> (${u.province} • ${u.type})</div>
+                <button onclick="deleteSettingItem('universities', '${u.id}', 'Universities')" class="text-rose-500 text-[11px] hover:underline">ลบ</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (STATE.settingsTab === 'quizCats') {
+        box.innerHTML = `
+          <h3 class="font-bold text-[13px] text-[#5145B5] mb-3">หมวดหมู่แบบทดสอบค้นหาความชอบทั้ง 6 กลุ่ม</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${INTEREST_GROUPS.map((g, i) => `
+              <div class="p-3 rounded-xl border border-[#E8E7FF] bg-[#F8F7FC]">
+                <div class="font-bold text-[#5145B5]">กลุ่มที่ ${i + 1}: ${g.name}</div>
+                <div class="text-[11px] text-[#77738C] mt-1">จุดเด่น: ${g.strength}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="max-w-xl space-y-3">
+            <h3 class="font-bold text-[13px] text-[#5145B5] flex items-center gap-1.5">
+              <span class="material-icons text-base">cloud_sync</span> ตั้งค่าการเชื่อมต่อ Google Sheets (JSONP) และระบบทั่วไป
+            </h3>
+            <div>
+              <label class="block mb-1 font-medium">ชื่อระบบ</label>
+              <input id="cfgSysName" value="${CONFIG.SYSTEM_NAME}" class="form-input" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">Google Apps Script Web App URL</label>
+              <input id="cfgGasUrl" value="${CONFIG.APP_SCRIPT_URL}" class="form-input" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">Google Spreadsheet ID</label>
+              <input id="cfgSheetId" value="${CONFIG.SHEET_ID}" class="form-input" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="saveGeneralSettings()" class="btn-primary"><span class="material-icons text-sm">save</span> บันทึกการตั้งค่า</button>
+              <button onclick="initRemoteSheets()" class="btn-blue"><span class="material-icons text-sm">table_chart</span> ทดสอบเชื่อมต่อ & สร้างชีตอัตโนมัติ</button>
+              <button onclick="syncFromGoogleSheets(true)" class="btn-pink"><span class="material-icons text-sm">sync</span> โหลดข้อมูลจาก Google Sheets</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function openAddUserModal() {
+      openModal('เพิ่มผู้ใช้งานระบบ', `
+        <form onsubmit="saveNewUser(event)" class="space-y-2.5">
+          <div><label class="block mb-1">Username *</label><input required name="username" class="form-input" /></div>
+          <div><label class="block mb-1">ชื่อแสดงผล *</label><input required name="displayName" class="form-input" /></div>
+          <div><label class="block mb-1">สิทธิ์การใช้งาน</label><select name="role" class="form-input"><option value="Student">Student</option><option value="Admin">Admin</option></select></div>
+          <div><label class="block mb-1">อีเมล</label><input type="email" name="email" class="form-input" /></div>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-3 py-1.5 border rounded-lg">ยกเลิก</button><button type="submit" class="btn-primary">บันทึก</button></div>
+        </form>
+      `);
+    }
+
+    async function saveNewUser(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      const item = { id: `USR-${String(STATE.users.length + 1).padStart(4, '0')}`, status: 'active', ...fd };
+      STATE.users.push(item);
+      await sendGasJsonp({ action: 'create', sheet: 'Users', data: JSON.stringify(item) }).catch(() => {});
+      closeModal();
+      renderSettingsTabBody();
+    }
+
+    function openAddFacultyModal() {
+      openModal('เพิ่มข้อมูลคณะและสาขาวิชา', `
+        <form onsubmit="saveNewFaculty(event)" class="space-y-2.5">
+          <div><label class="block mb-1">กลุ่มความสนใจ</label><select name="groupId" class="form-input">${INTEREST_GROUPS.map(g => `<option value="${g.id}">${g.short}</option>`).join('')}</select></div>
+          <div><label class="block mb-1">ชื่อคณะ *</label><input required name="facultyName" class="form-input" /></div>
+          <div><label class="block mb-1">ชื่อสาขาวิชา *</label><input required name="majorName" class="form-input" /></div>
+          <div><label class="block mb-1">รายละเอียดการเรียน</label><textarea name="description" rows="2" class="form-input"></textarea></div>
+          <div><label class="block mb-1">คุณสมบัติผู้สมัคร</label><input name="qualifications" class="form-input" /></div>
+          <div><label class="block mb-1">ทักษะที่ควรมี</label><input name="skills" class="form-input" /></div>
+          <div><label class="block mb-1">อาชีพหลังเรียนจบ</label><input name="careers" class="form-input" /></div>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-3 py-1.5 border rounded-lg">ยกเลิก</button><button type="submit" class="btn-primary">บันทึก</button></div>
+        </form>
+      `);
+    }
+
+    async function saveNewFaculty(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      const grp = INTEREST_GROUPS.find(g => g.id === fd.groupId) || INTEREST_GROUPS[0];
+      const item = { id: `FAC-${String(STATE.faculties.length + 1).padStart(4, '0')}`, groupName: grp.short, ...fd };
+      STATE.faculties.push(item);
+      await sendGasJsonp({ action: 'create', sheet: 'Faculties', data: JSON.stringify(item) }).catch(() => {});
+      closeModal();
+      renderSettingsTabBody();
+    }
+
+    function openAddUniversityModal() {
+      openModal('เพิ่มข้อมูลมหาวิทยาลัย', `
+        <form onsubmit="saveNewUniversity(event)" class="space-y-2.5">
+          <div><label class="block mb-1">ชื่อมหาวิทยาลัย *</label><input required name="name" class="form-input" /></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block mb-1">จังหวัด *</label><input required name="province" class="form-input" /></div>
+            <div><label class="block mb-1">ประเภท</label><select name="type" class="form-input"><option>ภาครัฐ</option><option>เอกชน</option></select></div>
+          </div>
+          <div><label class="block mb-1">คณะที่เปิดสอน</label><input name="faculties" class="form-input" /></div>
+          <div><label class="block mb-1">สาขาวิชาเด่น</label><input name="majors" class="form-input" /></div>
+          <div><label class="block mb-1">เว็บไซต์</label><input name="website" value="https://" class="form-input" /></div>
+          <div><label class="block mb-1">ค่าเล่าเรียนโดยประมาณ</label><input name="tuition" class="form-input" /></div>
+          <div><label class="block mb-1">ข้อมูลการรับสมัคร</label><input name="admissionInfo" value="TCAS รอบ 1 - 4" class="form-input" /></div>
+          <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-3 py-1.5 border rounded-lg">ยกเลิก</button><button type="submit" class="btn-primary">บันทึก</button></div>
+        </form>
+      `);
+    }
+
+    async function saveNewUniversity(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      const item = { id: `UNI-${String(STATE.universities.length + 1).padStart(4, '0')}`, ...fd };
+      STATE.universities.push(item);
+      await sendGasJsonp({ action: 'create', sheet: 'Universities', data: JSON.stringify(item) }).catch(() => {});
+      closeModal();
+      renderSettingsTabBody();
+    }
+
+    async function deleteSettingItem(stateKey, id, sheetName) {
+      STATE[stateKey] = STATE[stateKey].filter(x => x.id !== id);
+      await sendGasJsonp({ action: 'delete', sheet: sheetName, id }).catch(() => {});
+      renderSettingsTabBody();
+    }
+
+    function saveGeneralSettings() {
+      CONFIG.SYSTEM_NAME = document.getElementById('cfgSysName').value.trim() || 'FIND YOUR FUTURE';
+      CONFIG.APP_SCRIPT_URL = document.getElementById('cfgGasUrl').value.trim();
+      CONFIG.SHEET_ID = document.getElementById('cfgSheetId').value.trim();
+      updateConnectionBadge(isGasReady());
+      Swal.fire({ icon: 'success', title: 'บันทึกการตั้งค่าเรียบร้อยแล้ว', timer: 1200, showConfirmButton: false });
+    }
+
+    async function initRemoteSheets() {
+      if (!isGasReady()) {
+        Swal.fire({ icon: 'info', title: 'ยังไม่ได้ใส่ URL จริง', text: 'กรุณาวาง URL ของ Google Apps Script Web App ก่อนกดทดสอบการเชื่อมต่อ', confirmButtonColor: '#5145B5' });
+        return;
+      }
+      Swal.fire({ title: 'กำลังตรวจสอบและสร้างชีตใน Google Sheets...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await sendGasJsonp({ action: 'init' });
+        updateConnectionBadge(true);
+        Swal.fire({ icon: 'success', title: 'เชื่อมต่อสำเร็จ!', text: res.message, confirmButtonColor: '#5145B5' });
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'เชื่อมต่อไม่สำเร็จ', text: err.message, confirmButtonColor: '#5145B5' });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. MODAL, โปรไฟล์ผู้ใช้งาน และการเข้าสู่ระบบ (ไม่ส่งรหัสผ่านผ่าน JSONP URL)
+    // -------------------------------------------------------------------------
+    function openModal(title, bodyHtml) {
+      document.getElementById('appModalTitle').textContent = title;
+      document.getElementById('appModalBody').innerHTML = bodyHtml;
+      const modal = document.getElementById('appModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('appModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openProfileModal(mode) {
+      document.getElementById('userDropdown').classList.add('hidden');
+      if (mode === 'view') {
+        openModal('ข้อมูลส่วนตัวผู้ใช้งาน', `
+          <div class="space-y-2 bg-[#F8F7FC] p-3.5 rounded-xl">
+            <div><strong>ชื่อผู้ใช้งาน:</strong> ${STATE.user.name}</div>
+            <div><strong>รหัสผู้ใช้ (Username):</strong> ${STATE.user.username}</div>
+            <div><strong>ระดับสิทธิ์:</strong> <span class="px-2 py-0.5 rounded-full bg-[#E8E7FF] text-[#5145B5] text-[10.5px]">${STATE.user.role}</span></div>
+            <div><strong>อีเมล:</strong> ${STATE.user.email}</div>
+            <div><strong>ระดับชั้น / สังกัด:</strong> ${STATE.user.grade}</div>
+          </div>
+        `);
+      } else {
+        openModal('แก้ไขโปรไฟล์ส่วนตัว', `
+          <form onsubmit="saveUserProfile(event)" class="space-y-2.5">
+            <div><label class="block mb-1 font-medium">ชื่อที่แสดงในระบบ *</label><input required name="name" value="${STATE.user.name}" class="form-input" /></div>
+            <div><label class="block mb-1 font-medium">อีเมล *</label><input required type="email" name="email" value="${STATE.user.email}" class="form-input" /></div>
+            <div><label class="block mb-1 font-medium">ระดับชั้น / สังกัด</label><input name="grade" value="${STATE.user.grade}" class="form-input" /></div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-3 py-1.5 border rounded-lg">ยกเลิก</button>
+              <button type="submit" class="btn-primary">บันทึกโปรไฟล์</button>
+            </div>
+          </form>
+        `);
+      }
+    }
+
+    function saveUserProfile(e) {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      STATE.user.name = fd.name;
+      STATE.user.email = fd.email;
+      STATE.user.grade = fd.grade;
+      document.getElementById('topUserName').textContent = STATE.user.name;
+      closeModal();
+      Swal.fire({ icon: 'success', title: 'อัปเดตโปรไฟล์เรียบร้อยแล้ว', timer: 1200, showConfirmButton: false });
+    }
+
+    function openAuthModal() {
+      document.getElementById('userDropdown').classList.add('hidden');
+      openModal('เข้าสู่ระบบ FIND YOUR FUTURE', `
+        <div class="space-y-3">
+          <p class="text-[#77738C]">เลือกเข้าสู่ระบบด่วนเพื่อทดลองใช้งานตามสิทธิ์ หรือเข้าสู่ระบบด้วยบัญชีที่ลงทะเบียนใน Google Sheets</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="loginAsDemo('Admin')" class="btn-primary py-2"><span class="material-icons text-sm">admin_panel_settings</span> เข้าสู่ระบบ Admin</button>
+            <button onclick="loginAsDemo('Student')" class="btn-pink py-2"><span class="material-icons text-sm">school</span> เข้าสู่ระบบ Student</button>
+          </div>
+          <hr class="border-[#E8E7FF]" />
+          <form onsubmit="submitRemoteLogin(event)" class="space-y-2.5">
+            <div><label class="block mb-1 font-medium">ชื่อผู้ใช้งาน (Username)</label><input required name="username" placeholder="เช่น admin01 หรือ std66101" class="form-input" /></div>
+            <div><label class="block mb-1 font-medium">รหัสผ่าน (Password)</label><input required type="password" name="password" placeholder="••••••••" class="form-input" /></div>
+            <button type="submit" class="btn-blue w-full py-2 font-semibold">เข้าสู่ระบบผ่าน Google Sheets (POST)</button>
+          </form>
+        </div>
+      `);
+    }
+
+    function loginAsDemo(role) {
+      if (role === 'Admin') {
+        applyUserSession({ username: 'admin01', name: 'ครูแนะแนว (Admin)', role: 'Admin', email: 'guidance@school.ac.th', grade: 'งานแนะแนวและศึกษาต่อ' });
+      } else {
+        applyUserSession({ username: 'std66101', name: 'ธนกฤต วงศ์สุวรรณ (Student)', role: 'Student', email: 'student1@school.ac.th', grade: 'ม.6 ห้อง 1' });
+      }
+      closeModal();
+      Swal.fire({ icon: 'success', title: `เข้าสู่ระบบสิทธิ์ ${role} สำเร็จ`, timer: 1100, showConfirmButton: false });
+    }
+
+    async function submitRemoteLogin(e) {
+      e.preventDefault();
+      if (!isGasReady()) {
+        Swal.fire({ icon: 'info', title: 'โหมดทดสอบในเครื่อง', text: 'กรุณาใช้ปุ่ม "เข้าสู่ระบบ Admin" หรือ "เข้าสู่ระบบ Student" ด้านบน หรือตั้งค่า URL ของ Google Apps Script ก่อน', confirmButtonColor: '#5145B5' });
+        return;
+      }
+
+      const fd = Object.fromEntries(new FormData(e.target));
+      Swal.fire({ title: 'กำลังตรวจสอบสิทธิ์...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        // ส่งข้อมูลผ่าน POST body (text/plain) เพื่อไม่ส่งรหัสผ่านทาง URL
+        const response = await fetch(CONFIG.APP_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', username: fd.username, password: fd.password })
+        });
+        const result = await response.json();
+        if (result.status === 'success' && result.user) {
+          applyUserSession({
+            username: result.user.username,
+            name: result.user.displayName,
+            role: result.user.role,
+            email: result.user.email || '-',
+            grade: result.user.grade || '-'
+          });
+          closeModal();
+          Swal.fire({ icon: 'success', title: 'เข้าสู่ระบบสำเร็จ', timer: 1200, showConfirmButton: false });
+        } else {
+          Swal.fire({ icon: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', text: result.message || 'ข้อมูลไม่ถูกต้อง', confirmButtonColor: '#5145B5' });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'เกิดข้อผิดพลาด', text: err.message, confirmButtonColor: '#5145B5' });
+      }
+    }
+
+    // ปิด User Dropdown เมื่อคลิกพื้นที่อื่น
+    document.addEventListener('click', (e) => {
+      const btn = document.getElementById('userMenuBtn');
+      const menu = document.getElementById('userDropdown');
+      if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+    window.addEventListener('DOMContentLoaded', () => {
+      initDefaultData();
+      navigateTo('dashboard');
+      if (isGasReady()) {
+        syncFromGoogleSheets(false);
+      }
+    });
+  </script>
+</body>
+</html>
